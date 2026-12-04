@@ -49,8 +49,17 @@
                         <td>{{ $customer->customer_code }}</td>
                         <td>{{ $customer->first_name }} {{ $customer->last_name }}</td>
                         <td>{{ $customer->mobile }}</td>
-                        <td class="text-left">
-                            <a class="ui-link" href="{{ \App\Support\OpsRoute::to('customers.edit', $customer) }}">ویرایش / درخواست</a>
+                        <td class="text-left ps-8">
+                            <div class="flex flex-wrap items-center justify-end gap-4">
+                                <a class="text-sm font-semibold hover:underline" style="color:#059669" href="{{ \App\Support\OpsRoute::to('customers.edit', $customer) }}">ویرایش / درخواست</a>
+                                @can('delete', $customer)
+                                    <form method="POST" action="{{ \App\Support\OpsRoute::to('customers.destroy', $customer) }}" onsubmit="return confirm('این مشتری حذف شود؟ سوابق حفظ می‌شود.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-sm font-semibold hover:underline" style="color:#dc2626">حذف</button>
+                                    </form>
+                                @endcan
+                            </div>
                         </td>
                     </tr>
                 @endforeach
@@ -70,8 +79,17 @@
                     <td>{{ $customer->customer_code }}</td>
                     <td>{{ $customer->first_name }} {{ $customer->last_name }}</td>
                     <td>{{ $customer->mobile }}</td>
-                    <td class="text-left">
-                        <a class="ui-link" href="{{ \App\Support\OpsRoute::to('customers.edit', $customer) }}">ویرایش / درخواست</a>
+                    <td class="text-left ps-8">
+                        <div class="flex flex-wrap items-center justify-end gap-4">
+                            <a class="text-sm font-semibold hover:underline" style="color:#059669" href="{{ \App\Support\OpsRoute::to('customers.edit', $customer) }}">ویرایش / درخواست</a>
+                            @can('delete', $customer)
+                                <form method="POST" action="{{ \App\Support\OpsRoute::to('customers.destroy', $customer) }}" onsubmit="return confirm('این مشتری حذف شود؟ سوابق حفظ می‌شود.')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-sm font-semibold hover:underline" style="color:#dc2626">حذف</button>
+                                </form>
+                            @endcan
+                        </div>
                     </td>
                 </tr>
             @endforeach

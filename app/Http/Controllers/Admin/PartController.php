@@ -34,7 +34,7 @@ class PartController extends Controller
 
         return redirect()
             ->route('admin.parts.edit', $part)
-            ->with('status', 'Part created.');
+            ->with('status', 'قطعه ثبت شد.');
     }
 
     public function edit(Part $part): View
@@ -52,7 +52,7 @@ class PartController extends Controller
 
         return redirect()
             ->route('admin.parts.edit', $part)
-            ->with('status', 'Part updated.');
+            ->with('status', 'قطعه به‌روزرسانی شد.');
     }
 
     public function destroy(Part $part): RedirectResponse
@@ -61,6 +61,6 @@ class PartController extends Controller
 
         return redirect()
             ->route('admin.parts.index')
-            ->with('status', 'Part deleted.');
+            ->with('status', 'قطعه حذف شد.');
     }
 }

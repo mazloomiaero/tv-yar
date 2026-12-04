@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Staff\ProfileController as StaffProfileController;
 use App\Http\Controllers\Technical\DashboardController;
 use App\Http\Controllers\Technical\DeviceReceptionController;
 use App\Http\Controllers\Technical\ServiceRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
+
+Route::get('/profile', [StaffProfileController::class, 'edit'])->name('profile.edit');
+Route::put('/profile', [StaffProfileController::class, 'update'])
+    ->middleware('throttle:staff-profile')
+    ->name('profile.update');
 
 Route::middleware('throttle:technical-requests')->group(function (): void {
     Route::get('/service-requests', [ServiceRequestController::class, 'index'])

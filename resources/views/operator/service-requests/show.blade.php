@@ -10,6 +10,10 @@
                 <dd>{{ $serviceRequest->customer?->customer_code }} — {{ $serviceRequest->customer?->first_name }} {{ $serviceRequest->customer?->last_name }}</dd>
             </div>
             <div>
+                <dt>شماره مشتری</dt>
+                <dd dir="ltr">{{ $serviceRequest->customer?->mobile ?: '—' }}</dd>
+            </div>
+            <div>
                 <dt>دستگاه</dt>
                 <dd>{{ $serviceRequest->device?->title }} ({{ $serviceRequest->device?->deviceType?->name }})</dd>
             </div>
@@ -35,7 +39,10 @@
             </div>
             <div>
                 <dt>بازه ترجیحی</dt>
-                <dd>{{ $serviceRequest->preferred_date?->format('Y-m-d') }} {{ $serviceRequest->preferred_start_time }}–{{ $serviceRequest->preferred_end_time }}</dd>
+                <dd>
+                    <x-jalali :value="$serviceRequest->preferred_date" />
+                    <span dir="ltr">{{ \App\Support\JalaliDate::time($serviceRequest->preferred_start_time) }}–{{ \App\Support\JalaliDate::time($serviceRequest->preferred_end_time) }}</span>
+                </dd>
             </div>
             <div class="sm:col-span-2">
                 <dt>شرح مشکل</dt>
@@ -51,7 +58,7 @@
             </div>
             <div>
                 <dt>بسته شدن</dt>
-                <dd>{{ $serviceRequest->closed_at?->format('Y-m-d H:i') ?? 'open' }}</dd>
+                <dd><x-jalali :value="$serviceRequest->closed_at" with-time empty="باز" /></dd>
             </div>
         </dl>
     </x-card>

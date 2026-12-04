@@ -37,7 +37,7 @@ class ServiceStatusController extends Controller
 
         return redirect()
             ->route('admin.service-statuses.edit', $serviceStatus)
-            ->with('status', 'Service status created.');
+            ->with('status', 'وضعیت خدمت ثبت شد.');
     }
 
     public function edit(ServiceStatus $serviceStatus): View
@@ -55,7 +55,7 @@ class ServiceStatusController extends Controller
 
         return redirect()
             ->route('admin.service-statuses.edit', $serviceStatus)
-            ->with('status', 'Service status updated.');
+            ->with('status', 'وضعیت خدمت به‌روزرسانی شد.');
     }
 
     public function destroy(ServiceStatus $serviceStatus): RedirectResponse
@@ -70,6 +70,6 @@ class ServiceStatusController extends Controller
 
         return redirect()
             ->route('admin.service-statuses.index')
-            ->with('status', 'Service status deleted.');
+            ->with('status', 'وضعیت خدمت حذف شد.');
     }
 }

@@ -19,7 +19,7 @@ final class Tv_Yar_Intake_Settings
             'api_url' => '',
             'api_key' => '',
             'brands' => "Samsung\nLG\nSony",
-            'success_message' => 'درخواست شما با موفقیت ثبت شد.',
+            'success_message' => 'درخواست با موفقیت ثبت شد.',
         ];
 
         $stored = get_option(self::OPTION_KEY, []);

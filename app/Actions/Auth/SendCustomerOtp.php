@@ -42,7 +42,11 @@ final class SendCustomerOtp
         }
 
         try {
-            $this->sms->sendPatternOtp($mobile, $plain);
+            $this->sms->sendPatternOtp($mobile, $plain, [
+                'audience' => 'customer_otp',
+                'related_type' => 'customer',
+                'related_id' => $customerId,
+            ]);
         } catch (Throwable) {
             Log::warning('Customer portal OTP SMS send failed.', [
                 'customer_id' => $customerId,

@@ -7,6 +7,7 @@ namespace App\Http\Requests\Technician;
 use App\Models\Part;
 use App\Models\ServiceAssignment;
 use App\Models\ServiceReport;
+use App\Models\ServiceStatus;
 use App\Models\Technician;
 use App\Models\User;
 use App\Support\ServiceReportImageKind;
@@ -83,6 +84,11 @@ class StoreServiceReportRequest extends FormRequest
 
         return [
             'description' => ['required', 'string', 'min:10'],
+            'status_id' => [
+                'required',
+                'integer',
+                Rule::exists(ServiceStatus::class, 'id')->whereNull('deleted_at'),
+            ],
             'parts' => ['sometimes', 'array'],
             'parts.*.part_id' => [
                 'nullable',
@@ -112,12 +118,34 @@ class StoreServiceReportRequest extends FormRequest
         return [
             'description.required' => 'شرح گزارش الزامی است.',
             'description.min' => 'شرح گزارش باید حداقل ۱۰ نویسه باشد.',
+            'status_id.required' => 'انتخاب وضعیت بعدی الزامی است.',
+            'status_id.exists' => 'وضعیت انتخاب‌شده معتبر نیست.',
         ];
     }
 
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
+            $assignment = $this->route('assignment');
+            if ($assignment instanceof ServiceAssignment) {
+                $serviceRequest = $assignment->serviceRequest;
+                $statusId = (int) $this->input('status_id');
+
+                if ($serviceRequest !== null && $statusId > 0) {
+                    $mapped = $serviceRequest->serviceType
+                        ?->statuses()
+                        ->where('service_statuses.id', $statusId)
+                        ->exists() ?? false;
+
+                    if (! $mapped) {
+                        $validator->errors()->add(
+                            'status_id',
+                            'این وضعیت برای نوع خدمت درخواست مجاز نیست.',
+                        );
+                    }
+                }
+            }
+
             foreach ((array) $this->input('parts', []) as $index => $line) {
                 if (! is_array($line)) {
                     continue;
@@ -130,14 +158,14 @@ class StoreServiceReportRequest extends FormRequest
                 if ($partId < 1 && $name === '') {
                     $validator->errors()->add(
                         'parts.'.$index.'.name',
-                        'A name is required for a free-text part.',
+                        'برای قطعه آزاد، نام الزامی است.',
                     );
                 }
 
                 if ($partId < 1 && ($unitPrice === null || $unitPrice === '')) {
                     $validator->errors()->add(
                         'parts.'.$index.'.unit_price',
-                        'A unit price is required for a free-text part.',
+                        'برای قطعه آزاد، قیمت واحد الزامی است.',
                     );
                 }
             }
@@ -147,6 +175,13 @@ class StoreServiceReportRequest extends FormRequest
     public function reportDescription(): string
     {
         return (string) $this->validated('description');
+    }
+
+    public function selectedStatus(): ServiceStatus
+    {
+        return ServiceStatus::query()
+            ->whereKey((int) $this->validated('status_id'))
+            ->firstOrFail();
     }
 
     /**

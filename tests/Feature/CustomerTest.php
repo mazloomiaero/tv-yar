@@ -326,6 +326,32 @@ class CustomerTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function test_admin_can_soft_delete_a_customer_from_the_list(): void
+    {
+        $customer = Customer::factory()->create();
+
+        $this->actingAs($this->staffUser(RoleName::CompanyAdmin))
+            ->from(route('admin.customers.search'))
+            ->delete(route('admin.customers.destroy', $customer))
+            ->assertRedirect(route('admin.customers.search'));
+
+        $this->assertSoftDeleted($customer);
+    }
+
+    public function test_operator_cannot_delete_a_customer(): void
+    {
+        $customer = Customer::factory()->create();
+
+        $this->actingAs($this->staffUser(RoleName::Operator))
+            ->delete(route('operator.customers.destroy', $customer))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('customers', [
+            'id' => $customer->id,
+            'deleted_at' => null,
+        ]);
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>

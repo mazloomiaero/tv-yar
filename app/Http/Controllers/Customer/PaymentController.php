@@ -82,14 +82,14 @@ class PaymentController extends Controller
             return $this->afterCallbackRedirect(
                 $request->user('customer'),
                 $invoice,
-                'Payment verification could not be completed yet.',
+                'تأیید پرداخت هنوز کامل نشده است؛ نتیجه به‌زودی اعلام می‌شود.',
             );
         }
 
         return $this->afterCallbackRedirect(
             $request->user('customer'),
             $invoice->fresh() ?? $invoice,
-            'Payment verified.',
+            'پرداخت تأیید شد.',
         );
     }
 

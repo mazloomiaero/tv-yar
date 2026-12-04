@@ -20,11 +20,14 @@ Route::middleware('throttle:operator-customers')->group(function (): void {
         ->middleware('permission:customers.create')
         ->name('customers.store');
     Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])
-        ->middleware('permission:customers.edit')
+        ->middleware('permission:customers.view')
         ->name('customers.edit');
     Route::put('/customers/{customer}', [CustomerController::class, 'update'])
         ->middleware('permission:customers.edit')
         ->name('customers.update');
+    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])
+        ->middleware('permission:customers.delete')
+        ->name('customers.destroy');
 });
 
 Route::middleware('throttle:operator-devices')->scopeBindings()->group(function (): void {
@@ -40,6 +43,9 @@ Route::middleware('throttle:operator-devices')->scopeBindings()->group(function 
     Route::put('/customers/{customer}/devices/{device}', [DeviceController::class, 'update'])
         ->middleware('permission:devices.edit')
         ->name('customers.devices.update');
+    Route::delete('/customers/{customer}/devices/{device}', [DeviceController::class, 'destroy'])
+        ->middleware('permission:devices.edit')
+        ->name('customers.devices.destroy');
 });
 
 Route::middleware('throttle:operator-requests')->group(function (): void {

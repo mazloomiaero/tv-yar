@@ -37,7 +37,8 @@ final class NotificationService
         Notification::query()->create(['name' => $name]);
 
         SendServiceNotificationJob::dispatch($name, $entityId);
-        SendSmsJob::dispatch($name, $entityId);
+        // SMS must not wait on a queue worker (shared hosting often has none).
+        SendSmsJob::dispatchSync($name, $entityId);
         SendEmailJob::dispatch($name, $entityId);
     }
 

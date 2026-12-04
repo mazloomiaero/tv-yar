@@ -178,12 +178,33 @@ class DeviceTest extends TestCase
                 'device_type_id',
                 'brand_id',
                 'model',
-                'serial_number',
                 'title',
                 'purchase_date',
                 'warranty_status',
                 'warranty_until',
-            ]);
+            ])
+            ->assertSessionDoesntHaveErrors('serial_number');
+    }
+
+    public function test_operator_can_create_a_device_without_serial_number(): void
+    {
+        $operator = $this->staffUser(RoleName::Operator);
+        $customer = Customer::factory()->create();
+        $type = DeviceType::factory()->create();
+        $brand = Brand::factory()->create();
+
+        $payload = $this->devicePayload($type, $brand);
+        unset($payload['serial_number']);
+
+        $this->actingAs($operator)
+            ->post(route('operator.customers.devices.store', $customer), $payload)
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('devices', [
+            'customer_id' => $customer->id,
+            'serial_number' => '',
+            'title' => $payload['title'],
+        ]);
     }
 
     public function test_soft_deleted_type_cannot_be_selected(): void
@@ -267,6 +288,34 @@ class DeviceTest extends TestCase
 
         $this->get(route('operator.customers.devices.create', $customer))
             ->assertRedirect(route('login'));
+    }
+
+    public function test_admin_can_soft_delete_a_device(): void
+    {
+        $customer = Customer::factory()->create();
+        $device = Device::factory()->create(['customer_id' => $customer->id]);
+
+        $this->actingAs($this->staffUser(RoleName::CompanyAdmin))
+            ->from(route('admin.customers.edit', $customer))
+            ->delete(route('admin.customers.devices.destroy', [$customer, $device]))
+            ->assertRedirect(route('admin.customers.edit', $customer));
+
+        $this->assertSoftDeleted($device);
+    }
+
+    public function test_operator_cannot_delete_a_device(): void
+    {
+        $customer = Customer::factory()->create();
+        $device = Device::factory()->create(['customer_id' => $customer->id]);
+
+        $this->actingAs($this->staffUser(RoleName::Operator))
+            ->delete(route('operator.customers.devices.destroy', [$customer, $device]))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('devices', [
+            'id' => $device->id,
+            'deleted_at' => null,
+        ]);
     }
 
     /**

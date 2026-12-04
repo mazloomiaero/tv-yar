@@ -2,11 +2,11 @@
 
 ## Owns
 
-`notifications` table (columns not specified in source), `NotificationService`, queued jobs.
+`notifications` table (columns not specified in source), operational `sms_messages` audit table, `NotificationService`, jobs.
 
 ## Jobs
 
-`SendSmsJob`, `SendEmailJob`, `SendServiceNotificationJob`.
+`SendSmsJob` (dispatched sync so SMS is not blocked by an idle queue worker), `SendEmailJob`, `SendServiceNotificationJob`.
 
 ## Notification classes
 
@@ -18,7 +18,7 @@ Notifications are fed by **domain events**. This domain must not reimplement Ser
 
 ## Event mapping (named classes only)
 
-Listeners are queued and pass **entity id only**. `NotificationService` records `notifications.name` and dispatches `SendServiceNotificationJob`, `SendSmsJob`, and `SendEmailJob` (stub log/queue; no SMS vendor). Jobs do not choose recipients — the channel matrix is unspecified.
+`SendNamedNotifications` runs synchronously and passes **entity id only**. `NotificationService` records `notifications.name` and dispatches channel jobs. Operational SMS for `ServiceRequestCreated` is handled by `ServiceRequestCreatedSmsSender` (FarazSMS patterns) and logged to `sms_messages`.
 
 | Domain event | Notification class |
 |---|---|
@@ -32,4 +32,4 @@ Listeners are queued and pass **entity id only**. `NotificationService` records 
 
 ## Gaps
 
-Channel matrix (which role gets which SMS) and event payloads beyond entity id are not specified. `notifications` has only a name identifier — no recipient/channel/body columns.
+Full channel matrix beyond request-created customer/manager patterns is still unspecified. `notifications` remains name-only; delivery detail lives in `sms_messages`.

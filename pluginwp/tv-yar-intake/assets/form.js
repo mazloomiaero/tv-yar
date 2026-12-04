@@ -16,14 +16,12 @@
 
     var message = root.querySelector('[data-tv-yar-intake-message]');
     var submit = form.querySelector('.tv-yar-intake__submit');
-    var successPanel = root.querySelector('[data-tv-yar-intake-success]');
     var successText = root.querySelector('[data-tv-yar-intake-success-text]');
-    var header = root.querySelector('[data-tv-yar-intake-header]');
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
 
-      if (!message || !submit) {
+      if (!message || !submit || root.classList.contains('is-submitted')) {
         return;
       }
 
@@ -56,35 +54,26 @@
         })
         .then(function (result) {
           if (result.ok) {
-            form.hidden = true;
-            if (header) {
-              header.hidden = true;
+            if (successText) {
+              successText.textContent = result.data.message || 'درخواست با موفقیت ثبت شد.';
             }
-            if (successPanel && successText) {
-              successText.textContent = result.data.message || 'درخواست شما ثبت شد.';
-              successPanel.hidden = false;
-            } else {
-              message.hidden = false;
-              message.textContent = result.data.message || 'درخواست شما ثبت شد.';
-              message.classList.add('is-success');
-            }
+            root.classList.add('is-submitted');
+            form.reset();
             return;
           }
 
           message.hidden = false;
           message.textContent = result.data.message || 'خطا در ثبت.';
           message.classList.add('is-error');
+          submit.disabled = false;
+          submit.textContent = submit.dataset.originalLabel || 'ثبت درخواست';
         })
         .catch(function () {
           message.hidden = false;
           message.textContent = 'ارتباط با سرور برقرار نشد.';
           message.classList.add('is-error');
-        })
-        .finally(function () {
-          if (!form.hidden) {
-            submit.disabled = false;
-            submit.textContent = submit.dataset.originalLabel || 'ثبت درخواست';
-          }
+          submit.disabled = false;
+          submit.textContent = submit.dataset.originalLabel || 'ثبت درخواست';
         });
     });
   });

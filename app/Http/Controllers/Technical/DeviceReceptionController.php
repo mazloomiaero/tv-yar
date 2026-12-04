@@ -42,7 +42,7 @@ class DeviceReceptionController extends Controller
 
         return redirect()
             ->route('technical.service-requests.show', $serviceRequest)
-            ->with('status', 'Device received.');
+            ->with('status', 'دستگاه دریافت شد.');
     }
 
     public function deliver(
@@ -63,7 +63,7 @@ class DeviceReceptionController extends Controller
 
         return redirect()
             ->route('technical.service-requests.show', $serviceRequest)
-            ->with('status', 'Device delivered.');
+            ->with('status', 'دستگاه تحویل شد.');
     }
 
     public function pdf(ServiceRequest $serviceRequest, WorkshopService $workshop): StreamedResponse

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Intake;
 
+use App\Support\IranianMobile;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreWebsiteIntakeRequest extends FormRequest
@@ -11,6 +12,15 @@ class StoreWebsiteIntakeRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('mobile')) {
+            $this->merge([
+                'mobile' => IranianMobile::normalize((string) $this->input('mobile')),
+            ]);
+        }
     }
 
     /**

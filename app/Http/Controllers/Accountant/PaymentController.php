@@ -53,7 +53,7 @@ class PaymentController extends Controller
         return redirect()
             ->route('accountant.payments.show', $payment)
             ->with('status', $result['alreadyConfirmed']
-                ? 'Payment already confirmed.'
-                : 'Payment confirmed.');
+                ? 'این پرداخت قبلاً تأیید شده است.'
+                : 'پرداخت تأیید شد.');
     }
 }

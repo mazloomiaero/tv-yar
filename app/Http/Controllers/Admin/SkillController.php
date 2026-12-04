@@ -36,7 +36,7 @@ class SkillController extends Controller
 
         return redirect()
             ->route('admin.skills.edit', $skill)
-            ->with('status', 'Skill created.');
+            ->with('status', 'مهارت ثبت شد.');
     }
 
     public function edit(Skill $skill): View
@@ -54,7 +54,7 @@ class SkillController extends Controller
 
         return redirect()
             ->route('admin.skills.edit', $skill)
-            ->with('status', 'Skill updated.');
+            ->with('status', 'مهارت به‌روزرسانی شد.');
     }
 
     public function destroy(Skill $skill): RedirectResponse
@@ -63,6 +63,6 @@ class SkillController extends Controller
 
         return redirect()
             ->route('admin.skills.index')
-            ->with('status', 'Skill deleted.');
+            ->with('status', 'مهارت حذف شد.');
     }
 }

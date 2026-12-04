@@ -97,7 +97,7 @@
             icon="blue"
             :progress="$todayRequests > 0 ? min(100, 30 + $todayRequests * 12) : 10"
             tone="brand"
-            :href="route('admin.service-requests.index', ['created' => 'today'])"
+            :href="route('admin.service-requests.index', ['created' => 'today', 'status' => 'open'])"
         >
             <x-slot:hint>ثبت‌شده در تاریخ جاری</x-slot:hint>
         </x-dashboard.metric>
@@ -115,8 +115,16 @@
         <x-dashboard.metric label="فاکتورهای پرداخت‌شده" :value="$paidInvoices" icon="green" :progress="$paidProgress" bar="green" tone="ok">
             <x-slot:hint>از {{ $invoiceTotal }} فاکتور</x-slot:hint>
         </x-dashboard.metric>
-        <x-dashboard.metric label="میانگین رضایت" :value="$avgScore !== null ? $avgScore : '—'" icon="purple" :progress="$avgScore !== null ? min(100, (int) round(($avgScore / 5) * 100)) : 12" bar="purple" tone="soft">
-            <x-slot:hint>{{ $feedbackCount }} بازخورد ثبت‌شده</x-slot:hint>
+        <x-dashboard.metric
+            label="میانگین رضایت"
+            :value="$avgScore !== null ? $avgScore : '—'"
+            icon="purple"
+            :progress="$avgScore !== null ? min(100, (int) round(($avgScore / 10) * 100)) : 12"
+            bar="purple"
+            tone="soft"
+            :href="route('admin.feedback.index')"
+        >
+            <x-slot:hint>{{ $feedbackCount }} بازخورد ثبت‌شده · مشاهده همه</x-slot:hint>
         </x-dashboard.metric>
         <x-dashboard.metric
             label="اعتبار پیامک"
@@ -261,17 +269,19 @@
 
     <div class="dash-bottom">
         <x-dashboard.section title="بازخورد مشتریان" subtitle="آخرین امتیازها و نظرات">
+            <x-slot:actions>
+                <a class="ui-link" href="{{ route('admin.feedback.index') }}">همه بازخوردها</a>
+            </x-slot:actions>
             <div class="text-3xl font-bold tracking-tight text-slate-900">
                 {{ $avgScore !== null ? $avgScore : '—' }}
-                <span class="text-base font-medium text-slate-500">/ ۵</span>
+                <span class="text-base font-medium text-slate-500">/ ۱۰</span>
             </div>
-            <div class="dash-stars" aria-hidden="true">★★★★★</div>
-            @forelse ($recentFeedbacks->take(2) as $feedback)
+            @forelse ($recentFeedbacks->take(3) as $feedback)
                 <div class="dash-quote">
                     <span class="panel-avatar">{{ mb_substr((string) ($feedback->score ?: 'ب'), 0, 1) }}</span>
                     <div>
                         <p>{{ $feedback->comment ?: 'بدون توضیح' }}</p>
-                        <strong class="mt-1 block text-xs text-slate-900">امتیاز: {{ $feedback->score }} · {{ $feedback->serviceRequest?->request_number }}</strong>
+                        <strong class="mt-1 block text-xs text-slate-900">امتیاز: {{ $feedback->score }} از ۱۰ · {{ $feedback->serviceRequest?->request_number }}</strong>
                     </div>
                 </div>
             @empty

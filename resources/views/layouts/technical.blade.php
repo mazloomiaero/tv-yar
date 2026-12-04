@@ -7,6 +7,7 @@
     panel-label="پنل سرپرست فنی"
     logout-route="logout"
     :user-label="$user?->username"
+    :profile-route="route('technical.profile.edit')"
 >
     <x-slot:nav>
         <x-nav-link :href="route('technical.dashboard')" :active="request()->routeIs('technical.dashboard')">داشبورد</x-nav-link>

@@ -85,7 +85,35 @@ class WebsiteIntakeApiTest extends TestCase
         $this->assertDatabaseHas('customers', [
             'id' => $existing->id,
             'first_name' => 'قدیمی',
+            'last_name' => 'مشتری',
         ]);
+        $this->assertSame(1, ServiceRequest::query()->where('customer_id', $existing->id)->count());
+    }
+
+    public function test_intake_normalizes_persian_digits_and_keeps_existing_customer_name(): void
+    {
+        $actor = $this->staffUser(RoleName::Operator);
+        $context = $this->configureIntake($actor->id);
+
+        $existing = Customer::factory()->create([
+            'mobile' => '09121234567',
+            'first_name' => 'ثبت‌شده',
+            'last_name' => 'قبلی',
+        ]);
+
+        $this->postJson(route('intake.website-request'), [
+            'full_name' => 'علی رضایی',
+            'mobile' => '۰۹۱۲۱۲۳۴۵۶۷',
+            'brand' => 'Samsung',
+            'problem' => 'تصویر ندارد',
+            'address' => 'تهران',
+        ], [
+            'X-Intake-Key' => $context['api_key'],
+        ])->assertCreated();
+
+        $existing->refresh();
+        $this->assertSame('ثبت‌شده', $existing->first_name);
+        $this->assertSame('قبلی', $existing->last_name);
         $this->assertSame(1, ServiceRequest::query()->where('customer_id', $existing->id)->count());
     }
 
@@ -112,7 +140,7 @@ class WebsiteIntakeApiTest extends TestCase
 
         $this->postJson(route('intake.website-request'), [
             'full_name' => 'علی رضایی',
-            'mobile' => '9121234567',
+            'mobile' => '12345678901',
             'brand' => 'Samsung',
             'problem' => 'ایراد',
             'address' => 'تهران',

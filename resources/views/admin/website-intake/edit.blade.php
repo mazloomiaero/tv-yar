@@ -116,7 +116,7 @@
                                 <div class="w-36 shrink-0">
                                     <p class="truncate text-sm font-medium text-slate-900" title="{{ $entry['name'] }}">{{ $entry['name'] }}</p>
                                     <p class="text-xs text-slate-500" dir="ltr">
-                                        {{ \Illuminate\Support\Carbon::parse($entry['created_at'])->timezone(config('app.timezone'))->format('Y-m-d H:i') }}
+                                        <x-jalali :value="$entry['created_at'] ?? null" with-time />
                                     </p>
                                 </div>
                                 <input

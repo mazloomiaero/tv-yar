@@ -6,9 +6,15 @@ use App\Http\Controllers\Accountant\DashboardController;
 use App\Http\Controllers\Accountant\FinancialReportController;
 use App\Http\Controllers\Accountant\InvoiceController;
 use App\Http\Controllers\Accountant\PaymentController;
+use App\Http\Controllers\Staff\ProfileController as StaffProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
+
+Route::get('/profile', [StaffProfileController::class, 'edit'])->name('profile.edit');
+Route::put('/profile', [StaffProfileController::class, 'update'])
+    ->middleware('throttle:staff-profile')
+    ->name('profile.update');
 
 Route::middleware('throttle:accountant-invoices')->group(function (): void {
     Route::get('/financial-report', FinancialReportController::class)->name('financial-report');

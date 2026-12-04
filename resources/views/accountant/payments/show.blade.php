@@ -25,7 +25,7 @@
             </div>
             <div>
                 <dt>زمان پرداخت</dt>
-                <dd>{{ $payment->paid_at }}</dd>
+                <dd><x-jalali :value="$payment->paid_at" with-time /></dd>
             </div>
             <div>
                 <dt>ثبت‌کننده</dt>

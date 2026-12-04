@@ -21,7 +21,7 @@ class AssignmentController extends Controller
 
         $assignments = $technician instanceof Technician
             ? ServiceAssignment::query()
-                ->with(['serviceRequest', 'branch'])
+                ->with(['serviceRequest.customer', 'serviceRequest.status', 'branch'])
                 ->where('technician_id', $technician->id)
                 ->scheduledOn($scheduledDate)
                 ->orderBy('scheduled_date')

@@ -23,7 +23,7 @@ class InternalLoginController extends Controller
         $user = $login->execute([
             'username' => $request->validated('username'),
             'password' => $request->validated('password'),
-        ]);
+        ], $request);
 
         $request->session()->regenerate();
 

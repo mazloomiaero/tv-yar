@@ -35,7 +35,7 @@ class BranchController extends Controller
 
         return redirect()
             ->route('admin.branches.edit', $branch)
-            ->with('status', 'Branch created.');
+            ->with('status', 'شعبه ثبت شد.');
     }
 
     public function edit(Branch $branch): View
@@ -53,7 +53,7 @@ class BranchController extends Controller
 
         return redirect()
             ->route('admin.branches.edit', $branch)
-            ->with('status', 'Branch updated.');
+            ->with('status', 'شعبه به‌روزرسانی شد.');
     }
 
     public function destroy(Branch $branch): RedirectResponse
@@ -68,6 +68,6 @@ class BranchController extends Controller
 
         return redirect()
             ->route('admin.branches.index')
-            ->with('status', 'Branch deleted.');
+            ->with('status', 'شعبه حذف شد.');
     }
 }

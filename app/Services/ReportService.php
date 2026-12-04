@@ -16,6 +16,7 @@ use App\Models\ServiceReport;
 use App\Models\ServiceRequest;
 use App\Models\Technician;
 use App\Support\InvoiceStatus;
+use App\Support\JalaliDate;
 use App\Support\PaymentMethod;
 use App\Support\PaymentStatus;
 use App\Support\ServiceRequestSource;
@@ -164,7 +165,7 @@ class ReportService
             $key = $cursor->toDateString();
             $series[] = [
                 'date' => $key,
-                'label' => $cursor->format('m/d'),
+                'label' => JalaliDate::chartLabel($cursor),
                 'count' => (int) ($found[$key] ?? 0),
             ];
         }
@@ -199,7 +200,7 @@ class ReportService
         foreach (Payment::query()->orderByDesc('id')->limit($limit)->get() as $payment) {
             $events[] = [
                 'sort' => $payment->id,
-                'time' => optional($payment->created_at)->format('H:i') ?? '—',
+                'time' => JalaliDate::datetime($payment->created_at),
                 'title' => 'پرداخت '.$payment->reference_number,
                 'detail' => $payment->method.' · '.$payment->status,
             ];
@@ -208,7 +209,7 @@ class ReportService
         foreach (ServiceAssignment::query()->with('serviceRequest')->orderByDesc('id')->limit($limit)->get() as $assignment) {
             $events[] = [
                 'sort' => $assignment->id,
-                'time' => optional($assignment->created_at)->format('H:i') ?? '—',
+                'time' => JalaliDate::datetime($assignment->created_at),
                 'title' => 'ارجاع تکنسین '.($assignment->serviceRequest?->request_number ?? ''),
                 'detail' => $assignment->is_suggested ? 'از لیست پیشنهاد' : 'انتخاب دستی',
             ];
@@ -217,7 +218,7 @@ class ReportService
         foreach (ServiceReport::query()->with('serviceRequest')->orderByDesc('id')->limit($limit)->get() as $report) {
             $events[] = [
                 'sort' => $report->id,
-                'time' => optional($report->created_at)->format('H:i') ?? '—',
+                'time' => JalaliDate::datetime($report->created_at),
                 'title' => 'گزارش خدمت '.($report->serviceRequest?->request_number ?? ''),
                 'detail' => 'ثبت گزارش فنی',
             ];
@@ -226,7 +227,7 @@ class ReportService
         foreach (DeviceReception::query()->orderByDesc('id')->limit($limit)->get() as $reception) {
             $events[] = [
                 'sort' => $reception->id,
-                'time' => optional($reception->created_at)->format('H:i') ?? '—',
+                'time' => JalaliDate::datetime($reception->created_at),
                 'title' => 'پذیرش کارگاهی '.$reception->receipt_number,
                 'detail' => 'رسید پذیرش ثبت شد',
             ];
@@ -341,7 +342,7 @@ class ReportService
     public function serviceRequestsForCustomer(Customer $customer): Collection
     {
         return $customer->serviceRequests()
-            ->with(['status', 'reception'])
+            ->with(['status', 'reception', 'feedback'])
             ->orderByDesc('id')
             ->get();
     }

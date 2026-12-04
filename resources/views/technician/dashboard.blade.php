@@ -31,9 +31,12 @@
                         <th></th>
                     </x-slot:head>
                     @foreach ($assignments as $assignment)
-                        <tr>
-                            <td class="font-medium text-slate-900">{{ $assignment->serviceRequest?->request_number }}</td>
-                            <td class="tabular-nums">{{ $assignment->scheduled_date?->toDateString() }}</td>
+                        <tr data-assignment-row="{{ $assignment->id }}">
+                            <td class="font-medium text-slate-900">
+                                {{ $assignment->serviceRequest?->request_number }}
+                                <span class="ui-view-badge" data-view-badge hidden>جدید</span>
+                            </td>
+                            <td><x-jalali :value="$assignment->scheduled_date" /></td>
                             <td>
                                 <span class="ui-badge">
                                     {{ $assignment->is_suggested ? 'از پیشنهاد سیستم' : 'انتخاب دستی' }}

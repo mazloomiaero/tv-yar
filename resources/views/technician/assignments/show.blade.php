@@ -1,13 +1,17 @@
 @extends('layouts.technician')
 
 @section('content')
+    <div data-mark-assignment-viewed="{{ $assignment->id }}" hidden></div>
     <x-page-header title="{{ $serviceRequest?->request_number }}" />
 
     <x-card class="mb-6">
         <dl class="ui-dl">
             <div>
                 <dt>زمان برنامه‌ریزی</dt>
-                <dd>{{ $assignment->scheduled_date?->format('Y-m-d') }} {{ substr((string) $assignment->start_time, 0, 5) }}–{{ substr((string) $assignment->end_time, 0, 5) }}</dd>
+                <dd>
+                    <x-jalali :value="$assignment->scheduled_date" />
+                    <span dir="ltr">{{ \App\Support\JalaliDate::time($assignment->start_time) }}–{{ \App\Support\JalaliDate::time($assignment->end_time) }}</span>
+                </dd>
             </div>
             <div>
                 <dt>مشتری</dt>
@@ -23,7 +27,7 @@
             </div>
             <div>
                 <dt>وضعیت</dt>
-                <dd>{{ $serviceRequest?->status?->name }}</dd>
+                <dd><span class="ui-badge">{{ $serviceRequest?->status?->name ?? '—' }}</span></dd>
             </div>
             <div class="sm:col-span-2">
                 <dt>شرح مشکل</dt>
@@ -43,14 +47,23 @@
     @endif
 
     @if ($serviceRequest?->reports->isNotEmpty())
-        <x-card title="گزارش‌های خدمت" class="mb-6">
-            <ul class="space-y-2 text-sm">
+        <x-card title="گزارش‌های خدمت" subtitle="برای مشاهده جزئیات روی هر گزارش کلیک کنید." class="mb-6">
+            <div class="ui-stack">
                 @foreach ($serviceRequest->reports as $report)
-                    <li>
-                        <a class="ui-link" href="{{ route('technician.reports.show', $report) }}">گزارش {{ $report->id }}</a>
-                    </li>
+                    <a class="ui-stack__item" href="{{ route('technician.reports.show', $report) }}">
+                        <div class="ui-stack__meta">
+                            <div class="ui-stack__title">گزارش {{ $report->id }}</div>
+                            @if (filled($report->description))
+                                <p class="ui-stack__subtitle">{{ \Illuminate\Support\Str::limit($report->description, 110) }}</p>
+                            @endif
+                        </div>
+                        <div class="ui-stack__aside">
+                            <x-jalali :value="$report->created_at" with-time />
+                        </div>
+                        <span class="ui-stack__chevron" aria-hidden="true">‹</span>
+                    </a>
                 @endforeach
-            </ul>
+            </div>
         </x-card>
     @endif
 

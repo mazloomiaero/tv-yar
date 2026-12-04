@@ -16,9 +16,9 @@
         <form method="POST" action="{{ \App\Support\OpsRoute::to('customers.service-requests.store', $customer) }}">
             @csrf
             <x-form-shell kicker="عملیات" title="ثبت درخواست خدمت" subtitle="دستگاه، نوع خدمت و زمان ترجیحی را مشخص کنید.">
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="device_id" class="ui-label">دستگاه</label>
+                <div class="ui-form-grid">
+                    <div class="ui-field">
+                        <label for="device_id" class="ui-label">دستگاه <span class="ui-required">*</span></label>
                         <select id="device_id" name="device_id" required class="ui-select">
                             <option value="">انتخاب دستگاه</option>
                             @foreach ($devices as $device)
@@ -33,8 +33,8 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label for="service_type_id" class="ui-label">نوع خدمت</label>
+                    <div class="ui-field">
+                        <label for="service_type_id" class="ui-label">نوع خدمت <span class="ui-required">*</span></label>
                         <select id="service_type_id" name="service_type_id" required class="ui-select">
                             <option value="">انتخاب نوع خدمت</option>
                             @foreach ($serviceTypesByDeviceType as $deviceTypeId => $serviceTypes)
@@ -77,9 +77,9 @@
                     </div>
                 </fieldset>
 
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="source" class="ui-label">منبع</label>
+                <div class="ui-form-grid">
+                    <div class="ui-field">
+                        <label for="source" class="ui-label">منبع <span class="ui-required">*</span></label>
                         <select id="source" name="source" required class="ui-select">
                             <option value="">انتخاب منبع</option>
                             @foreach ($sources as $source)
@@ -89,46 +89,47 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
-                        <label for="priority" class="ui-label">اولویت</label>
+                    <div class="ui-field">
+                        <label for="priority" class="ui-label">اولویت <span class="ui-required">*</span></label>
                         <input id="priority" type="text" name="priority" value="{{ old('priority') }}" maxlength="20" required class="ui-input">
                     </div>
                 </div>
 
-                <div>
-                    <label for="problem_description" class="ui-label">شرح مشکل</label>
-                    <textarea id="problem_description" name="problem_description" required class="ui-textarea">{{ old('problem_description') }}</textarea>
+                <div class="ui-field">
+                    <label for="problem_description" class="ui-label">شرح مشکل <span class="ui-required">*</span></label>
+                    <textarea id="problem_description" name="problem_description" required class="ui-textarea" rows="4">{{ old('problem_description') }}</textarea>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-3">
-                    <div>
-                        <label for="preferred_date" class="ui-label">تاریخ ترجیحی</label>
+                <div class="ui-form-grid">
+                    <div class="ui-field ui-field--full">
+                        <label for="preferred_date" class="ui-label">تاریخ ترجیحی <span class="ui-required">*</span></label>
                         <input id="preferred_date" type="date" name="preferred_date" value="{{ old('preferred_date') }}" required class="ui-input">
                     </div>
-                    <div>
-                        <label for="preferred_start_time" class="ui-label">ساعت شروع</label>
+                    <div class="ui-field">
+                        <label for="preferred_start_time" class="ui-label">ساعت شروع <span class="ui-required">*</span></label>
                         <input id="preferred_start_time" type="time" name="preferred_start_time" value="{{ old('preferred_start_time') }}" required class="ui-input">
                     </div>
-                    <div>
-                        <label for="preferred_end_time" class="ui-label">ساعت پایان</label>
+                    <div class="ui-field">
+                        <label for="preferred_end_time" class="ui-label">ساعت پایان <span class="ui-required">*</span></label>
                         <input id="preferred_end_time" type="time" name="preferred_end_time" value="{{ old('preferred_end_time') }}" required class="ui-input">
                     </div>
                 </div>
 
-                <div>
+                <div class="ui-field">
                     <label for="notes" class="ui-label">یادداشت</label>
-                    <textarea id="notes" name="notes" class="ui-textarea">{{ old('notes') }}</textarea>
+                    <textarea id="notes" name="notes" class="ui-textarea" rows="3">{{ old('notes') }}</textarea>
                 </div>
 
                 @foreach ($customFieldsByServiceType as $mappedServiceTypeId => $customFields)
                     @if ($customFields->isNotEmpty())
                         <fieldset class="js-service-type-fields ui-fieldset" data-service-type-id="{{ $mappedServiceTypeId }}">
                             <legend class="ui-legend">ویژگی‌های درخواست</legend>
+                            <div class="ui-form-grid">
                             @foreach ($customFields as $customField)
                                 @php
                                     $currentValue = old('custom_field_values.'.$customField->id, '');
                                 @endphp
-                                <div>
+                                <div class="ui-field">
                                     <label for="sr_custom_field_{{ $customField->id }}" class="ui-label">{{ $customField->name }}</label>
                                     @if ($customField->options->isNotEmpty())
                                         <select id="sr_custom_field_{{ $customField->id }}" name="custom_field_values[{{ $customField->id }}]" class="ui-select">
@@ -149,6 +150,7 @@
                                     @endif
                                 </div>
                             @endforeach
+                            </div>
                         </fieldset>
                     @endif
                 @endforeach

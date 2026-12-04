@@ -23,7 +23,7 @@
             </div>
             <div>
                 <dt>صدور</dt>
-                <dd>{{ $invoice->issued_at }}</dd>
+                <dd><x-jalali :value="$invoice->issued_at" with-time /></dd>
             </div>
         </dl>
     </x-card>

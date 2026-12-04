@@ -18,13 +18,18 @@ class FeedbackController extends Controller
         $this->authorize('viewAny', Feedback::class);
 
         $feedbacks = Feedback::query()
-            ->with('serviceRequest')
+            ->with(['serviceRequest.customer'])
             ->orderByDesc('id')
             ->get();
+
+        $numericScores = $feedbacks
+            ->map(fn (Feedback $feedback): ?float => is_numeric($feedback->score) ? (float) $feedback->score : null)
+            ->filter(fn (?float $score): bool => $score !== null);
 
         return view('operator.feedback.index', [
             'title' => 'Feedback',
             'feedbacks' => $feedbacks,
+            'averageScore' => $numericScores->isNotEmpty() ? round((float) $numericScores->avg(), 1) : null,
         ]);
     }
 

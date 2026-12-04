@@ -47,7 +47,7 @@ class CustomFieldController extends Controller
 
         return redirect()
             ->route('admin.custom-fields.edit', $customField)
-            ->with('status', 'Custom field created.');
+            ->with('status', 'فیلد سفارشی ثبت شد.');
     }
 
     public function edit(CustomField $customField): View
@@ -79,7 +79,7 @@ class CustomFieldController extends Controller
 
         return redirect()
             ->route('admin.custom-fields.edit', $customField)
-            ->with('status', 'Custom field updated.');
+            ->with('status', 'فیلد سفارشی به‌روزرسانی شد.');
     }
 
     public function destroy(CustomField $customField): RedirectResponse
@@ -88,6 +88,6 @@ class CustomFieldController extends Controller
 
         return redirect()
             ->route('admin.custom-fields.index')
-            ->with('status', 'Custom field deleted.');
+            ->with('status', 'فیلد سفارشی حذف شد.');
     }
 }

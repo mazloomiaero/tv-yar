@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\BlockBlockedIp;
 use App\Http\Middleware\EnsureIntakeApiKey;
 use App\Http\Middleware\EnsurePanelAccess;
 use App\Http\Middleware\EnsurePermission;
@@ -61,6 +62,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(AddSecurityHeaders::class);
+        // Global so unmatched probe paths still trigger auto-block rules.
+        $middleware->append(BlockBlockedIp::class);
 
         $middleware->alias([
             'panel' => EnsurePanelAccess::class,

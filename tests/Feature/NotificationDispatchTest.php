@@ -13,35 +13,19 @@ use App\Events\ServiceStatusChanged;
 use App\Jobs\SendEmailJob;
 use App\Jobs\SendServiceNotificationJob;
 use App\Jobs\SendSmsJob;
-use App\Listeners\SendNamedNotifications;
 use App\Notifications\DeviceReadyNotification;
 use App\Notifications\FeedbackRequestNotification;
 use App\Notifications\PaymentConfirmedNotification;
 use App\Notifications\ServiceRequestCreatedNotification;
 use App\Notifications\ServiceStatusChangedNotification;
 use App\Notifications\TechnicianAssignedNotification;
-use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class NotificationDispatchTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_listeners_are_queued(): void
-    {
-        Queue::fake();
-
-        event(new PaymentConfirmed(7));
-
-        Queue::assertPushed(
-            CallQueuedListener::class,
-            fn (CallQueuedListener $job): bool => $job->class === SendNamedNotifications::class
-                && $job->method === 'handlePaymentConfirmed',
-        );
-    }
 
     public function test_payment_confirmed_dispatches_payment_and_feedback_request_notifications(): void
     {

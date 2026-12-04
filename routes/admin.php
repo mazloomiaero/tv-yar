@@ -8,20 +8,31 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CustomFieldController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeviceTypeController;
+use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PartController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\ServiceStatusController;
 use App\Http\Controllers\Admin\ServiceTypeController;
 use App\Http\Controllers\Admin\SkillController;
+use App\Http\Controllers\Admin\SmsMessageController;
 use App\Http\Controllers\Admin\SmsSettingsController;
 use App\Http\Controllers\Admin\StaffUserController;
 use App\Http\Controllers\Admin\TechnicianController;
 use App\Http\Controllers\Admin\WebsiteIntakeSettingsController;
+use App\Http\Controllers\Staff\ProfileController as StaffProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 
+Route::get('/profile', [StaffProfileController::class, 'edit'])->name('profile.edit');
+Route::put('/profile', [StaffProfileController::class, 'update'])
+    ->middleware('throttle:staff-profile')
+    ->name('profile.update');
+
 Route::get('/sms-settings', [SmsSettingsController::class, 'edit'])->name('sms-settings.edit');
 Route::put('/sms-settings', [SmsSettingsController::class, 'update'])->name('sms-settings.update');
+Route::get('/sms-messages', [SmsMessageController::class, 'index'])->name('sms-messages.index');
 
 Route::get('/auth-branding', [AuthBrandingController::class, 'edit'])->name('auth-branding.edit');
 Route::put('/auth-branding', [AuthBrandingController::class, 'update'])->name('auth-branding.update');
@@ -30,6 +41,19 @@ Route::get('/website-intake', [WebsiteIntakeSettingsController::class, 'edit'])-
 Route::put('/website-intake', [WebsiteIntakeSettingsController::class, 'update'])->name('website-intake.update');
 Route::post('/website-intake/keys', [WebsiteIntakeSettingsController::class, 'storeKey'])->name('website-intake.keys.store');
 Route::delete('/website-intake/keys/{keyId}', [WebsiteIntakeSettingsController::class, 'destroyKey'])->name('website-intake.keys.destroy');
+
+Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+
+Route::get('/security', [SecurityController::class, 'edit'])->name('security.edit');
+Route::put('/security/rules', [SecurityController::class, 'updateRules'])->name('security.rules.update');
+Route::post('/security/ips', [SecurityController::class, 'storeIp'])->name('security.ips.store');
+Route::delete('/security/ips', [SecurityController::class, 'destroyIp'])->name('security.ips.destroy');
+
+Route::get('/menu', [MenuController::class, 'edit'])->name('menu.edit');
+Route::put('/menu', [MenuController::class, 'update'])->name('menu.update');
+Route::post('/menu/reset', [MenuController::class, 'reset'])->name('menu.reset');
 
 Route::middleware('throttle:admin-catalog')->group(function (): void {
     Route::get('/staff', [StaffUserController::class, 'index'])->name('staff.index');

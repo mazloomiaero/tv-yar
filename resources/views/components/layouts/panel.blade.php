@@ -3,6 +3,7 @@
     'panelLabel' => '',
     'logoutRoute' => 'logout',
     'userLabel' => '',
+    'profileRoute' => null,
 ])
 
 @php
@@ -64,13 +65,27 @@
             </nav>
 
             <div class="space-y-3 border-t border-white/10 p-4">
-                <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
-                    <span class="panel-avatar">{{ $userInitial }}</span>
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-white">{{ $userLabel ?: 'کاربر سیستم' }}</p>
-                        <p class="truncate text-xs text-slate-400">{{ $panelLabel }}</p>
+                @if (filled($profileRoute))
+                    <a
+                        href="{{ $profileRoute }}"
+                        class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 transition hover:border-white/20 hover:bg-white/10"
+                        aria-label="پروفایل من"
+                    >
+                        <span class="panel-avatar">{{ $userInitial }}</span>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-semibold text-white">{{ $userLabel ?: 'کاربر سیستم' }}</p>
+                            <p class="truncate text-xs text-slate-400">{{ $panelLabel }}</p>
+                        </div>
+                    </a>
+                @else
+                    <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                        <span class="panel-avatar">{{ $userInitial }}</span>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-semibold text-white">{{ $userLabel ?: 'کاربر سیستم' }}</p>
+                            <p class="truncate text-xs text-slate-400">{{ $panelLabel }}</p>
+                        </div>
                     </div>
-                </div>
+                @endif
                 <form method="POST" action="{{ route($logoutRoute) }}">
                     @csrf
                     <button type="submit" class="ui-btn-danger w-full min-h-11 cursor-pointer border-red-400/20 bg-red-500/15 text-red-100 hover:bg-red-500/25">
@@ -96,7 +111,7 @@
                     <p class="hidden text-sm font-medium text-slate-700 sm:inline">{{ $panelLabel }}</p>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <span class="panel-pill tabular-nums">{{ now()->format('Y/m/d') }}</span>
+                    <span class="panel-pill"><x-jalali :value="now()" /></span>
                     @if ($userLabel)
                         <span class="panel-pill hidden sm:inline-flex">{{ $userLabel }}</span>
                     @endif

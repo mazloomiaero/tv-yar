@@ -10,6 +10,10 @@
                 <dd>{{ $serviceRequest->customer?->customer_code }} — {{ $serviceRequest->customer?->first_name }} {{ $serviceRequest->customer?->last_name }}</dd>
             </div>
             <div>
+                <dt>شماره مشتری</dt>
+                <dd dir="ltr">{{ $serviceRequest->customer?->mobile ?: '—' }}</dd>
+            </div>
+            <div>
                 <dt>دستگاه</dt>
                 <dd>{{ $serviceRequest->device?->title }} ({{ $serviceRequest->device?->deviceType?->name }})</dd>
             </div>
@@ -50,7 +54,7 @@
                     </div>
                     <div>
                         <dt>تاریخ پذیرش</dt>
-                        <dd>{{ $serviceRequest->reception->received_date?->format('Y-m-d') }}</dd>
+                        <dd><x-jalali :value="$serviceRequest->reception->received_date" /></dd>
                     </div>
                     <div>
                         <dt>پذیرش‌کننده</dt>
@@ -74,7 +78,7 @@
                     </div>
                     <div>
                         <dt>تاریخ تحویل</dt>
-                        <dd>{{ $serviceRequest->reception->delivery_date?->format('Y-m-d') ?? '' }}</dd>
+                        <dd><x-jalali :value="$serviceRequest->reception->delivery_date" empty="" /></dd>
                     </div>
                 </dl>
                 <p>

@@ -406,12 +406,12 @@ class PaymentTest extends TestCase
         $this->actingAs($accountant)
             ->post(route('accountant.payments.confirm', $payment))
             ->assertRedirect(route('accountant.payments.show', $payment))
-            ->assertSessionHas('status', 'Payment confirmed.');
+            ->assertSessionHas('status', 'پرداخت تأیید شد.');
 
         $this->actingAs($accountant)
             ->post(route('accountant.payments.confirm', $payment))
             ->assertRedirect(route('accountant.payments.show', $payment))
-            ->assertSessionHas('status', 'Payment already confirmed.');
+            ->assertSessionHas('status', 'این پرداخت قبلاً تأیید شده است.');
 
         Event::assertDispatchedTimes(PaymentConfirmed::class, 1);
         $this->assertSame(1, Payment::query()->where('status', PaymentStatus::Completed->value)->count());

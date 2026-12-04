@@ -45,7 +45,7 @@ class ServiceTypeController extends Controller
 
         return redirect()
             ->route('admin.service-types.edit', $serviceType)
-            ->with('status', 'Service type created.');
+            ->with('status', 'نوع خدمت ثبت شد.');
     }
 
     public function edit(ServiceType $serviceType): View
@@ -72,7 +72,7 @@ class ServiceTypeController extends Controller
 
         return redirect()
             ->route('admin.service-types.edit', $serviceType)
-            ->with('status', 'Service type updated.');
+            ->with('status', 'نوع خدمت به‌روزرسانی شد.');
     }
 
     public function destroy(ServiceType $serviceType): RedirectResponse
@@ -81,6 +81,6 @@ class ServiceTypeController extends Controller
 
         return redirect()
             ->route('admin.service-types.index')
-            ->with('status', 'Service type deleted.');
+            ->with('status', 'نوع خدمت حذف شد.');
     }
 }

@@ -27,7 +27,7 @@ class AssignmentController extends Controller
         $scheduledDate = $request->scheduledDate();
 
         $assignments = ServiceAssignment::query()
-            ->with(['technician', 'serviceRequest', 'branch'])
+            ->with(['technician', 'serviceRequest.customer', 'branch'])
             ->scheduledOn($scheduledDate)
             ->orderBy('scheduled_date')
             ->orderBy('start_time')
@@ -61,6 +61,6 @@ class AssignmentController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('service-requests.show'), $serviceRequest)
-            ->with('status', 'Technician assigned.');
+            ->with('status', 'تکنسین ارجاع شد.');
     }
 }

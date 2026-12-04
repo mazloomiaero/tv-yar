@@ -16,6 +16,7 @@
         subtitle="وضعیت خدمات، رسید پذیرش، بازخورد و فاکتورها."
     >
         <x-slot:actions>
+            <x-button href="{{ route('customer.service-requests.create') }}">ثبت درخواست</x-button>
             <x-button variant="secondary" href="{{ route('customer.profile.edit') }}">پروفایل</x-button>
             <x-button variant="secondary" href="{{ route('customer.invoices.index') }}">فاکتورها</x-button>
         </x-slot:actions>
@@ -43,9 +44,15 @@
                                             رسید {{ $serviceRequest->reception->receipt_number }}
                                         </a>
                                     @endif
-                                    <a class="ui-link" href="{{ route('customer.service-requests.feedback.create', $serviceRequest) }}">
-                                        بازخورد
-                                    </a>
+                                    @if ($serviceRequest->feedback)
+                                        <a class="ui-link" href="{{ route('customer.service-requests.feedback.create', $serviceRequest) }}">
+                                            مشاهده بازخورد
+                                        </a>
+                                    @elseif ($serviceRequest->canAcceptFeedback())
+                                        <a class="ui-link" href="{{ route('customer.service-requests.feedback.create', $serviceRequest) }}">
+                                            ثبت بازخورد
+                                        </a>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

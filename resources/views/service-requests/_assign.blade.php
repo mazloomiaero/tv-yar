@@ -46,17 +46,17 @@
                         </select>
                     </div>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-3">
-                    <div>
-                        <label for="scheduled_date" class="ui-label">تاریخ برنامه‌ریزی</label>
+                <div class="ui-form-grid">
+                    <div class="ui-field ui-field--full">
+                        <label for="scheduled_date" class="ui-label">تاریخ برنامه‌ریزی <span class="ui-required">*</span></label>
                         <input id="scheduled_date" type="date" name="scheduled_date" value="{{ old('scheduled_date', $serviceRequest->preferred_date?->format('Y-m-d')) }}" required class="ui-input">
                     </div>
-                    <div>
-                        <label for="start_time" class="ui-label">ساعت شروع</label>
+                    <div class="ui-field">
+                        <label for="start_time" class="ui-label">ساعت شروع <span class="ui-required">*</span></label>
                         <input id="start_time" type="time" name="start_time" value="{{ old('start_time', substr((string) $serviceRequest->preferred_start_time, 0, 5)) }}" required class="ui-input">
                     </div>
-                    <div>
-                        <label for="end_time" class="ui-label">ساعت پایان</label>
+                    <div class="ui-field">
+                        <label for="end_time" class="ui-label">ساعت پایان <span class="ui-required">*</span></label>
                         <input id="end_time" type="time" name="end_time" value="{{ old('end_time', substr((string) $serviceRequest->preferred_end_time, 0, 5)) }}" required class="ui-input">
                     </div>
                 </div>
@@ -77,7 +77,7 @@
             @foreach ($serviceRequest->assignments as $assignment)
                 <li>
                     {{ $assignment->technician?->name }}
-                    — {{ $assignment->scheduled_date?->format('Y-m-d') }}
+                    — <x-jalali :value="$assignment->scheduled_date" />
                     {{ substr((string) $assignment->start_time, 0, 5) }}–{{ substr((string) $assignment->end_time, 0, 5) }}
                     @if ($assignment->is_suggested)
                         (from suggestion list)

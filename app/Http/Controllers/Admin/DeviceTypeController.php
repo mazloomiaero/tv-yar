@@ -37,7 +37,7 @@ class DeviceTypeController extends Controller
 
         return redirect()
             ->route('admin.device-types.edit', $deviceType)
-            ->with('status', 'Device type created.');
+            ->with('status', 'نوع دستگاه ثبت شد.');
     }
 
     public function edit(DeviceType $deviceType): View
@@ -55,7 +55,7 @@ class DeviceTypeController extends Controller
 
         return redirect()
             ->route('admin.device-types.edit', $deviceType)
-            ->with('status', 'Device type updated.');
+            ->with('status', 'نوع دستگاه به‌روزرسانی شد.');
     }
 
     public function destroy(DeviceType $deviceType): RedirectResponse
@@ -70,6 +70,6 @@ class DeviceTypeController extends Controller
 
         return redirect()
             ->route('admin.device-types.index')
-            ->with('status', 'Device type deleted.');
+            ->with('status', 'نوع دستگاه حذف شد.');
     }
 }

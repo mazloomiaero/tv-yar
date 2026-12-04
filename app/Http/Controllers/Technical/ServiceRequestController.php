@@ -87,7 +87,7 @@ class ServiceRequestController extends Controller
 
         return redirect()
             ->route('technical.service-requests.show', $serviceRequest)
-            ->with('status', 'Technician assigned.');
+            ->with('status', 'تکنسین ارجاع شد.');
     }
 
     public function calendar(FilterAssignmentCalendarRequest $request): View
@@ -97,7 +97,7 @@ class ServiceRequestController extends Controller
         $scheduledDate = $request->scheduledDate();
 
         $assignments = ServiceAssignment::query()
-            ->with(['technician', 'serviceRequest', 'branch'])
+            ->with(['technician', 'serviceRequest.customer', 'branch'])
             ->scheduledOn($scheduledDate)
             ->orderBy('scheduled_date')
             ->orderBy('start_time')

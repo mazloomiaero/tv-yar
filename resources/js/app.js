@@ -1,4 +1,14 @@
+import { initJalaliDatepickers } from './jalali-datepicker';
+import { initTimePickers } from './time-picker';
+import { initAssignmentViewState } from './assignment-view-state';
+import { initMenuEditor } from './menu-editor';
+
 document.addEventListener('DOMContentLoaded', () => {
+    initJalaliDatepickers();
+    initTimePickers();
+    initAssignmentViewState();
+    initMenuEditor();
+
     const toggle = document.querySelector('[data-sidebar-toggle]');
     const sidebar = document.querySelector('[data-sidebar]');
     const backdrop = document.querySelector('[data-sidebar-backdrop]');

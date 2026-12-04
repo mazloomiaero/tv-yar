@@ -49,7 +49,7 @@ final class Tv_Yar_Intake_Shortcode
     public static function handle_submit($request)
     {
         $fullName = sanitize_text_field((string) $request->get_param('full_name'));
-        $mobile = sanitize_text_field((string) $request->get_param('mobile'));
+        $mobile = self::normalize_mobile((string) $request->get_param('mobile'));
         $brand = sanitize_text_field((string) $request->get_param('brand'));
         $problem = sanitize_textarea_field((string) $request->get_param('problem'));
         $address = sanitize_textarea_field((string) $request->get_param('address'));
@@ -105,31 +105,29 @@ final class Tv_Yar_Intake_Shortcode
         ?>
         <div class="tv-yar-intake" dir="rtl" data-tv-yar-intake>
             <div class="tv-yar-intake__shell">
-                <div class="tv-yar-intake__success" data-tv-yar-intake-success hidden>
+                <div class="tv-yar-intake__success" data-tv-yar-intake-success>
                     <div class="tv-yar-intake__success-icon" aria-hidden="true">✓</div>
                     <h3 class="tv-yar-intake__success-title">ثبت شد</h3>
-                    <p class="tv-yar-intake__success-text" data-tv-yar-intake-success-text>درخواست شما ثبت شد.</p>
+                    <p class="tv-yar-intake__success-text" data-tv-yar-intake-success-text>درخواست با موفقیت ثبت شد.</p>
                 </div>
 
                 <div class="tv-yar-intake__header" data-tv-yar-intake-header>
-                    <p class="tv-yar-intake__eyebrow">TV Yar</p>
                     <h3 class="tv-yar-intake__title">ثبت درخواست تعمیر تلویزیون</h3>
-                    <p class="tv-yar-intake__subtitle">نام، موبایل، برند و شرح ایراد را وارد کنید. آدرس اختیاری است.</p>
                 </div>
 
                 <form class="tv-yar-intake__form" data-tv-yar-intake-form novalidate>
                     <div class="tv-yar-intake__grid">
-                        <div class="tv-yar-intake__field">
+                        <div class="tv-yar-intake__field tv-yar-intake__field--name">
                             <label for="tv_yar_full_name">نام و نام خانوادگی <span>*</span></label>
                             <input id="tv_yar_full_name" name="full_name" type="text" required maxlength="200" autocomplete="name" placeholder="مثلاً علی رضایی">
                         </div>
 
-                        <div class="tv-yar-intake__field">
+                        <div class="tv-yar-intake__field tv-yar-intake__field--mobile">
                             <label for="tv_yar_mobile">شماره همراه <span>*</span></label>
                             <input id="tv_yar_mobile" name="mobile" type="tel" required maxlength="11" inputmode="numeric" autocomplete="tel" placeholder="0912xxxxxxx" dir="ltr">
                         </div>
 
-                        <div class="tv-yar-intake__field tv-yar-intake__field--full">
+                        <div class="tv-yar-intake__field tv-yar-intake__field--brand">
                             <label for="tv_yar_brand">مدل / برند دستگاه <span>*</span></label>
                             <select id="tv_yar_brand" name="brand" required>
                                 <option value="">انتخاب کنید</option>
@@ -139,14 +137,14 @@ final class Tv_Yar_Intake_Shortcode
                             </select>
                         </div>
 
-                        <div class="tv-yar-intake__field tv-yar-intake__field--full">
+                        <div class="tv-yar-intake__field tv-yar-intake__field--problem">
                             <label for="tv_yar_problem">شرح ایراد <span>*</span></label>
                             <textarea id="tv_yar_problem" name="problem" rows="4" required maxlength="5000" placeholder="مثلاً تصویر ندارد / صدا قطع است"></textarea>
                         </div>
 
-                        <div class="tv-yar-intake__field tv-yar-intake__field--full">
+                        <div class="tv-yar-intake__field tv-yar-intake__field--address">
                             <label for="tv_yar_address">آدرس <small>(اختیاری)</small></label>
-                            <textarea id="tv_yar_address" name="address" rows="3" maxlength="1000" placeholder="اگر مایلید آدرس را بنویسید"></textarea>
+                            <textarea id="tv_yar_address" name="address" rows="4" maxlength="1000" placeholder="اگر مایلید آدرس را بنویسید"></textarea>
                         </div>
                     </div>
 
@@ -160,5 +158,32 @@ final class Tv_Yar_Intake_Shortcode
         <?php
 
         return (string) ob_get_clean();
+    }
+
+    private static function normalize_mobile(string $value): string
+    {
+        $map = [
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ];
+
+        $digits = preg_replace('/\D+/', '', strtr(trim($value), $map));
+        if (! is_string($digits)) {
+            return '';
+        }
+
+        if (str_starts_with($digits, '0098')) {
+            $digits = substr($digits, 4);
+        } elseif (str_starts_with($digits, '98')) {
+            $digits = substr($digits, 2);
+        }
+
+        if (strlen($digits) === 10 && str_starts_with($digits, '9')) {
+            $digits = '0'.$digits;
+        }
+
+        return $digits;
     }
 }

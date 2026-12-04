@@ -68,7 +68,7 @@ class InvoiceController extends Controller
 
         return redirect()
             ->route('accountant.invoices.show', $invoice)
-            ->with('status', 'Invoice created.');
+            ->with('status', 'فاکتور صادر شد.');
     }
 
     public function show(Invoice $invoice): View

@@ -24,6 +24,21 @@ enum RoleName: string
         return array_column(self::cases(), 'value');
     }
 
+    /**
+     * Staff catalog roles (admin/staff list), excluding Customer.
+     *
+     * @return list<string>
+     */
+    public static function staffValues(): array
+    {
+        return [
+            self::CompanyAdmin->value,
+            self::Operator->value,
+            self::TechnicalSupervisor->value,
+            self::Accountant->value,
+        ];
+    }
+
     public function label(): string
     {
         return match ($this) {

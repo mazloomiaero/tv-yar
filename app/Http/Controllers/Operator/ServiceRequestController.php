@@ -40,12 +40,28 @@ class ServiceRequestController extends Controller
         $this->authorize('viewAny', ServiceRequest::class);
 
         $createdFilter = (string) $request->query('created', '');
+        $statusFilter = (string) $request->query('status', 'open');
+
+        if (! in_array($statusFilter, ['open', 'cancelled'], true)) {
+            $statusFilter = 'open';
+        }
 
         $serviceRequests = ServiceRequest::query()
             ->with(['customer', 'device', 'serviceType', 'status'])
             ->when(
                 $createdFilter === 'today',
                 fn ($query) => $query->whereDate('created_at', now()->toDateString()),
+            )
+            ->when(
+                $statusFilter === 'open',
+                fn ($query) => $query->whereNull('closed_at'),
+            )
+            ->when(
+                $statusFilter === 'cancelled',
+                fn ($query) => $query->whereHas(
+                    'status',
+                    fn ($statusQuery) => $statusQuery->where('code', CancelledServiceStatus::CODE),
+                ),
             )
             ->orderByDesc('id')
             ->get();
@@ -54,6 +70,7 @@ class ServiceRequestController extends Controller
             'title' => 'Service requests',
             'serviceRequests' => $serviceRequests,
             'createdFilter' => $createdFilter,
+            'statusFilter' => $statusFilter,
         ]);
     }
 
@@ -105,7 +122,7 @@ class ServiceRequestController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('service-requests.show'), $serviceRequest)
-            ->with('status', 'Service request created.');
+            ->with('status', 'درخواست خدمت ثبت شد.');
     }
 
     public function show(
@@ -162,7 +179,7 @@ class ServiceRequestController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('service-requests.show'), $serviceRequest)
-            ->with('status', 'Service status updated.');
+            ->with('status', 'وضعیت درخواست به‌روز شد.');
     }
 
     public function close(
@@ -174,7 +191,7 @@ class ServiceRequestController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('service-requests.show'), $serviceRequest)
-            ->with('status', 'Service request closed.');
+            ->with('status', 'درخواست خدمت بسته شد.');
     }
 
     public function cancel(
@@ -200,7 +217,7 @@ class ServiceRequestController extends Controller
             $changeServiceStatus->execute($serviceRequest, $status, $operator);
         } catch (InvalidArgumentException) {
             return redirect()
-                ->route(OpsRoute::name('service-requests.index'))
+                ->route(OpsRoute::name('service-requests.index'), ['status' => 'open'])
                 ->withErrors(['service_request' => 'وضعیت لغو برای این نوع خدمت تعریف نشده است.']);
         }
 
@@ -211,7 +228,7 @@ class ServiceRequestController extends Controller
         }
 
         return redirect()
-            ->route(OpsRoute::name('service-requests.index'))
+            ->route(OpsRoute::name('service-requests.index'), ['status' => 'open'])
             ->with('status', 'درخواست لغو شد.');
     }
 

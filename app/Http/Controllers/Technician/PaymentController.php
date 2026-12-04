@@ -53,6 +53,6 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('technician.payments.create', $invoice)
-            ->with('status', 'Payment '.$payment->reference_number.' recorded and waiting for confirmation.');
+            ->with('status', 'پرداخت '.$payment->reference_number.' ثبت شد و در انتظار تأیید حسابدار است.');
     }
 }

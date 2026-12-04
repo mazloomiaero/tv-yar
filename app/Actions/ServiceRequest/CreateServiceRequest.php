@@ -43,9 +43,9 @@ final class CreateServiceRequest
      * }  $attributes
      * @param  array<int, string>  $customFieldValues
      */
-    public function execute(Customer $customer, User $operator, array $attributes, array $customFieldValues, int $year): ServiceRequest
+    public function execute(Customer $customer, ?User $actor, array $attributes, array $customFieldValues, int $year): ServiceRequest
     {
-        $serviceRequest = DB::transaction(function () use ($customer, $operator, $attributes, $customFieldValues, $year): ServiceRequest {
+        $serviceRequest = DB::transaction(function () use ($customer, $actor, $attributes, $customFieldValues, $year): ServiceRequest {
             $device = $this->deviceForCustomer($customer, (int) $attributes['device_id']);
             $serviceType = $this->serviceTypeForDevice($device, (int) $attributes['service_type_id']);
             $status = $this->initialStatusFor($serviceType);
@@ -65,13 +65,13 @@ final class CreateServiceRequest
                 'preferred_start_time' => $attributes['preferred_start_time'],
                 'preferred_end_time' => $attributes['preferred_end_time'],
                 'notes' => $attributes['notes'],
-                'created_by' => $operator->id,
+                'created_by' => $actor?->id,
                 'closed_at' => null,
             ]);
 
             $request->statusHistory()->create([
                 'service_status_id' => $status->id,
-                'changed_by' => $operator->id,
+                'changed_by' => $actor?->id,
             ]);
 
             $this->customFields->saveServiceRequestValues(

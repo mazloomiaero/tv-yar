@@ -158,6 +158,20 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($key.'|'.$request->ip());
         });
 
+        RateLimiter::for('technician-profile', function (Request $request) {
+            $user = $request->user('web');
+            $key = $user instanceof User ? (string) $user->getAuthIdentifier() : (string) $request->ip();
+
+            return Limit::perMinute(30)->by($key.'|'.$request->ip());
+        });
+
+        RateLimiter::for('staff-profile', function (Request $request) {
+            $user = $request->user('web');
+            $key = $user instanceof User ? (string) $user->getAuthIdentifier() : (string) $request->ip();
+
+            return Limit::perMinute(30)->by($key.'|'.$request->ip());
+        });
+
         RateLimiter::for('accountant-invoices', function (Request $request) {
             $user = $request->user('web');
             $key = $user instanceof User ? (string) $user->getAuthIdentifier() : (string) $request->ip();

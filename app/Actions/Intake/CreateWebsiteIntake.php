@@ -11,7 +11,9 @@ use App\Models\Brand;
 use App\Models\Customer;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use App\Support\IranianMobile;
 use App\Support\WebsiteIntakeSettingsStore;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -47,6 +49,12 @@ final class CreateWebsiteIntake
 
         if (! $actor instanceof User) {
             throw new RuntimeException('Intake actor user was not found.');
+        }
+
+        $payload['mobile'] = IranianMobile::normalize($payload['mobile']);
+
+        if (! IranianMobile::isValid($payload['mobile'])) {
+            throw new InvalidArgumentException('شماره همراه باید با ۰۹ و ۱۱ رقم باشد.');
         }
 
         return DB::transaction(function () use ($payload, $settings, $actor): ServiceRequest {
@@ -89,11 +97,18 @@ final class CreateWebsiteIntake
     }
 
     /**
+     * Reuse an existing customer by mobile. Never overwrite first/last name from the website form.
+     *
      * @param  array{full_name: string, mobile: string}  $payload
      */
     private function findOrCreateCustomer(array $payload): Customer
     {
-        $existing = Customer::query()->where('mobile', $payload['mobile'])->first();
+        $mobile = IranianMobile::normalize($payload['mobile']);
+
+        $existing = Customer::query()
+            ->where('mobile', $mobile)
+            ->lockForUpdate()
+            ->first();
 
         if ($existing instanceof Customer) {
             return $existing;
@@ -101,17 +116,28 @@ final class CreateWebsiteIntake
 
         [$firstName, $lastName] = $this->splitName($payload['full_name']);
 
-        return $this->createCustomer->execute([
-            'customer_code' => $this->uniqueCustomerCode(),
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'mobile' => $payload['mobile'],
-            'mobile_secondary' => '',
-            'email' => '',
-            'national_id' => null,
-            'notes' => 'ثبت از فرم وب‌سایت',
-            'status' => 'active',
-        ]);
+        try {
+            return $this->createCustomer->execute([
+                'customer_code' => $this->uniqueCustomerCode(),
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'mobile' => $mobile,
+                'mobile_secondary' => '',
+                'email' => '',
+                'national_id' => null,
+                'notes' => 'ثبت از فرم وب‌سایت',
+                'status' => 'active',
+            ]);
+        } catch (QueryException $exception) {
+            // Concurrent intake with the same mobile: reuse the winner, keep stored names.
+            $existing = Customer::query()->where('mobile', $mobile)->first();
+
+            if ($existing instanceof Customer) {
+                return $existing;
+            }
+
+            throw $exception;
+        }
     }
 
     private function findOrCreateBrand(string $brandName): Brand

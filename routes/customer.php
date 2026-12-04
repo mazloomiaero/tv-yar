@@ -8,6 +8,7 @@ use App\Http\Controllers\Customer\InvoiceController;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ReceptionController;
+use App\Http\Controllers\Customer\ServiceRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
@@ -15,6 +16,10 @@ Route::get('/', DashboardController::class)->name('dashboard');
 Route::middleware('throttle:customer-portal')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/service-requests/create', [ServiceRequestController::class, 'create'])
+        ->name('service-requests.create');
+    Route::post('/service-requests', [ServiceRequestController::class, 'store'])
+        ->name('service-requests.store');
     Route::get('/service-requests/{serviceRequest}/reception', [ReceptionController::class, 'show'])
         ->name('service-requests.reception');
     Route::get('/service-requests/{serviceRequest}/reception/pdf', [ReceptionController::class, 'pdf'])

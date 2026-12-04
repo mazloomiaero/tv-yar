@@ -10,13 +10,12 @@ use App\Events\ServiceRequestAssigned;
 use App\Events\ServiceRequestCreated;
 use App\Events\ServiceStatusChanged;
 use App\Services\NotificationService;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
 
-final class SendNamedNotifications implements ShouldQueue
+/**
+ * Runs synchronously so operational SMS is not stuck behind an idle database queue.
+ */
+final class SendNamedNotifications
 {
-    use Queueable;
-
     public function __construct(private readonly NotificationService $notifications) {}
 
     public function handleServiceRequestCreated(ServiceRequestCreated $event): void

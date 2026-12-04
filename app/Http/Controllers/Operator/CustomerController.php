@@ -58,12 +58,12 @@ class CustomerController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('customers.edit'), $customer)
-            ->with('status', 'Customer created.');
+            ->with('status', 'مشتری ایجاد شد.');
     }
 
     public function edit(Customer $customer): View
     {
-        $this->authorize('update', $customer);
+        $this->authorize('view', $customer);
 
         $customer->load(['devices.deviceType', 'devices.brand', 'serviceRequests.status', 'user']);
 
@@ -82,7 +82,18 @@ class CustomerController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('customers.edit'), $customer)
-            ->with('status', 'Customer updated.');
+            ->with('status', 'مشتری به‌روزرسانی شد.');
+    }
+
+    public function destroy(Customer $customer): RedirectResponse
+    {
+        $this->authorize('delete', $customer);
+
+        $customer->delete();
+
+        return redirect()
+            ->route(OpsRoute::name('customers.search'))
+            ->with('status', 'مشتری حذف شد (حذف نرم؛ سوابق حفظ می‌شود).');
     }
 
     /**

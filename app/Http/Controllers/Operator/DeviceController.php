@@ -48,7 +48,7 @@ class DeviceController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('customers.devices.edit'), [$customer, $device])
-            ->with('status', 'Device created.');
+            ->with('status', 'دستگاه ثبت شد.');
     }
 
     public function edit(Customer $customer, Device $device, CustomFieldService $customFields): View
@@ -81,7 +81,18 @@ class DeviceController extends Controller
 
         return redirect()
             ->route(OpsRoute::name('customers.devices.edit'), [$customer, $device])
-            ->with('status', 'Device updated.');
+            ->with('status', 'دستگاه به‌روزرسانی شد.');
+    }
+
+    public function destroy(Customer $customer, Device $device): RedirectResponse
+    {
+        $this->authorize('delete', $device);
+
+        $device->delete();
+
+        return redirect()
+            ->route(OpsRoute::name('customers.edit'), $customer)
+            ->with('status', 'دستگاه حذف شد (حذف نرم؛ سوابق حفظ می‌شود).');
     }
 
     /**
@@ -104,7 +115,7 @@ class DeviceController extends Controller
             'device_type_id' => (int) $validated['device_type_id'],
             'brand_id' => (int) $validated['brand_id'],
             'model' => (string) $validated['model'],
-            'serial_number' => (string) $validated['serial_number'],
+            'serial_number' => (string) ($validated['serial_number'] ?? ''),
             'title' => (string) $validated['title'],
             'purchase_date' => (string) $validated['purchase_date'],
             'warranty_status' => (string) $validated['warranty_status'],

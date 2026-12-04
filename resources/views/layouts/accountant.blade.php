@@ -7,6 +7,7 @@
     panel-label="پنل حسابدار"
     logout-route="logout"
     :user-label="$user?->username"
+    :profile-route="route('accountant.profile.edit')"
 >
     <x-slot:nav>
         <x-nav-link :href="route('accountant.dashboard')" :active="request()->routeIs('accountant.dashboard')">داشبورد</x-nav-link>

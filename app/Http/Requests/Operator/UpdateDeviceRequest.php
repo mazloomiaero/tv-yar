@@ -38,7 +38,7 @@ class UpdateDeviceRequest extends FormRequest
             'device_type_id' => ['required', 'integer', Rule::exists(DeviceType::class, 'id')->whereNull('deleted_at')],
             'brand_id' => ['required', 'integer', Rule::exists(Brand::class, 'id')->whereNull('deleted_at')],
             'model' => ['required', 'string', 'max:150'],
-            'serial_number' => ['required', 'string', 'max:150'],
+            'serial_number' => ['nullable', 'string', 'max:150'],
             'title' => ['required', 'string', 'max:150'],
             'purchase_date' => ['required', 'date'],
             'warranty_status' => ['required', 'string', 'max:30'],

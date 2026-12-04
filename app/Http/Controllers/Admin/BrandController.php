@@ -37,7 +37,7 @@ class BrandController extends Controller
 
         return redirect()
             ->route('admin.brands.edit', $brand)
-            ->with('status', 'Brand created.');
+            ->with('status', 'برند ثبت شد.');
     }
 
     public function edit(Brand $brand): View
@@ -55,7 +55,7 @@ class BrandController extends Controller
 
         return redirect()
             ->route('admin.brands.edit', $brand)
-            ->with('status', 'Brand updated.');
+            ->with('status', 'برند به‌روزرسانی شد.');
     }
 
     public function destroy(Brand $brand): RedirectResponse
@@ -70,6 +70,6 @@ class BrandController extends Controller
 
         return redirect()
             ->route('admin.brands.index')
-            ->with('status', 'Brand deleted.');
+            ->with('status', 'برند حذف شد.');
     }
 }

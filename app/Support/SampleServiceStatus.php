@@ -27,7 +27,7 @@ final class SampleServiceStatus
             ['code' => 'inspecting', 'name' => 'در حال بررسی', 'english' => 'Inspecting'],
             ['code' => 'repairing', 'name' => 'در حال تعمیر', 'english' => 'Repairing'],
             ['code' => 'repaired', 'name' => 'تعمیر شده', 'english' => 'Repaired'],
-            ['code' => 'closed', 'name' => 'بسته', 'english' => 'Closed'],
+            ['code' => ClosedServiceStatus::CODE, 'name' => ClosedServiceStatus::NAME, 'english' => 'Closed'],
             ['code' => 'cancelled', 'name' => 'لغو شده', 'english' => 'Cancelled'],
             ['code' => 'customer_absent', 'name' => 'مشتری غایب', 'english' => 'Customer Absent'],
             ['code' => 'cannot_repair', 'name' => 'غیرقابل تعمیر', 'english' => 'Cannot Repair'],

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Actions\ServiceReport;
 
+use App\Actions\ServiceRequest\ChangeServiceStatus;
 use App\Events\ServiceReportCreated;
 use App\Models\Part;
 use App\Models\ServiceReport;
 use App\Models\ServiceRequest;
+use App\Models\ServiceStatus;
+use App\Models\User;
 use App\Support\ServiceReportImageKind;
 use App\Support\ServiceReportImageRules;
 use Illuminate\Http\UploadedFile;
@@ -18,16 +21,24 @@ use Throwable;
 
 final class CreateServiceReport
 {
+    public function __construct(private readonly ChangeServiceStatus $changeServiceStatus) {}
+
     /**
      * @param  list<array{part_id?: int|null, name?: string|null, quantity: string, unit_price?: string|null}>  $parts
      * @param  array<string, list<UploadedFile>>  $imagesByKind
      */
-    public function execute(ServiceRequest $serviceRequest, array $parts, array $imagesByKind, string $description): ServiceReport
-    {
+    public function execute(
+        ServiceRequest $serviceRequest,
+        array $parts,
+        array $imagesByKind,
+        string $description,
+        ServiceStatus $status,
+        User $changedBy,
+    ): ServiceReport {
         $storedPaths = [];
 
         try {
-            $report = DB::transaction(function () use ($serviceRequest, $parts, $imagesByKind, $description, &$storedPaths): ServiceReport {
+            $report = DB::transaction(function () use ($serviceRequest, $parts, $imagesByKind, $description, $status, $changedBy, &$storedPaths): ServiceReport {
                 $report = ServiceReport::query()->create([
                     'service_request_id' => $serviceRequest->id,
                     'description' => $description,
@@ -62,6 +73,8 @@ final class CreateServiceReport
                         ]);
                     }
                 }
+
+                $this->changeServiceStatus->execute($serviceRequest, $status, $changedBy);
 
                 return $report;
             });

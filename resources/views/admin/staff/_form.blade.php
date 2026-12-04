@@ -7,25 +7,26 @@
     $passwordRequired = $staff === null;
 @endphp
 
-<div class="grid gap-4 sm:grid-cols-2">
-    <div>
+<div class="ui-form-stack">
+<div class="ui-form-grid">
+    <div class="ui-field">
         <x-field-label for="first_name" :required="true">نام</x-field-label>
         <input id="first_name" type="text" name="first_name" value="{{ old('first_name', $staff?->givenName() ?? '') }}" maxlength="100" required class="ui-input">
         @error('first_name')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <p class="ui-field-error">{{ $message }}</p>
         @enderror
     </div>
-    <div>
+    <div class="ui-field">
         <x-field-label for="last_name" :required="true">نام خانوادگی</x-field-label>
         <input id="last_name" type="text" name="last_name" value="{{ old('last_name', $staff?->familyName() ?? '') }}" maxlength="100" required class="ui-input">
         @error('last_name')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <p class="ui-field-error">{{ $message }}</p>
         @enderror
     </div>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2">
-    <div>
+<div class="ui-form-grid">
+    <div class="ui-field">
         <x-field-label for="mobile" :required="true">تلفن همراه</x-field-label>
         <input
             id="mobile"
@@ -39,21 +40,21 @@
             autocomplete="tel"
             data-mobile-start
         >
-        <p id="mobile-error" class="mt-1 text-sm" style="color:#dc2626" @if (! $errors->has('mobile')) hidden @endif>
+        <p id="mobile-error" class="ui-field-error" @if (! $errors->has('mobile')) hidden @endif>
             {{ $errors->first('mobile') ?: 'تلفن همراه باید با ۰۹ شروع شود و ۱۱ رقم باشد.' }}
         </p>
     </div>
-    <div>
+    <div class="ui-field">
         <x-field-label for="email">ایمیل</x-field-label>
-        <input id="email" type="email" name="email" value="{{ $emailValue }}" maxlength="150" class="ui-input" autocomplete="email">
+        <input id="email" type="email" name="email" value="{{ $emailValue }}" maxlength="150" class="ui-input" autocomplete="email" dir="ltr">
         @error('email')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <p class="ui-field-error">{{ $message }}</p>
         @enderror
     </div>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2">
-    <div>
+<div class="ui-form-grid">
+    <div class="ui-field">
         <x-field-label for="role" :required="true">نقش</x-field-label>
         <select id="role" name="role" required class="ui-select">
             <option value="">انتخاب نقش</option>
@@ -64,20 +65,20 @@
             @endforeach
         </select>
         @error('role')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <p class="ui-field-error">{{ $message }}</p>
         @enderror
     </div>
-    <div>
+    <div class="ui-field">
         <x-field-label for="username" :required="true">نام کاربری</x-field-label>
-        <input id="username" type="text" name="username" value="{{ old('username', $staff?->username ?? '') }}" required class="ui-input" autocomplete="username">
+        <input id="username" type="text" name="username" value="{{ old('username', $staff?->username ?? '') }}" required class="ui-input" autocomplete="username" dir="ltr">
         @error('username')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <p class="ui-field-error">{{ $message }}</p>
         @enderror
     </div>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2">
-    <div>
+<div class="ui-form-grid">
+    <div class="ui-field">
         <x-field-label for="password" :required="$passwordRequired">رمز عبور</x-field-label>
         <div style="position: relative;">
             <input
@@ -102,13 +103,13 @@
             </button>
         </div>
         @if ($staff)
-            <p class="mt-1 text-xs text-slate-500">برای حفظ رمز فعلی خالی بگذارید.</p>
+            <p class="ui-field-hint">برای حفظ رمز فعلی خالی بگذارید.</p>
         @endif
         @error('password')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <p class="ui-field-error">{{ $message }}</p>
         @enderror
     </div>
-    <div>
+    <div class="ui-field">
         <x-field-label for="password_confirmation" :required="$passwordRequired">تکرار رمز عبور</x-field-label>
         <div style="position: relative;">
             <input
@@ -132,9 +133,10 @@
             </button>
         </div>
         @error('password_confirmation')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <p class="ui-field-error">{{ $message }}</p>
         @enderror
     </div>
+</div>
 </div>
 
 <script>

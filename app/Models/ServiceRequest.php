@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\ClosedServiceStatus;
 use Database\Factories\ServiceRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -138,6 +139,14 @@ class ServiceRequest extends Model
         return $this->hasMany(Feedback::class);
     }
 
+    /**
+     * @return HasOne<Feedback, $this>
+     */
+    public function feedback(): HasOne
+    {
+        return $this->hasOne(Feedback::class);
+    }
+
     public function isAssignedToUser(User $user): bool
     {
         return $this->assignments()
@@ -151,6 +160,24 @@ class ServiceRequest extends Model
     public function isClosed(): bool
     {
         return $this->closed_at !== null;
+    }
+
+    public function isServicesCompleted(): bool
+    {
+        return $this->status?->code === ClosedServiceStatus::CODE;
+    }
+
+    public function canAcceptFeedback(): bool
+    {
+        if (! $this->isServicesCompleted()) {
+            return false;
+        }
+
+        if ($this->relationLoaded('feedback')) {
+            return $this->feedback === null;
+        }
+
+        return $this->feedback()->doesntExist();
     }
 
     /**

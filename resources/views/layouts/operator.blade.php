@@ -7,6 +7,7 @@
     panel-label="پنل اپراتور"
     logout-route="logout"
     :user-label="$user?->username"
+    :profile-route="route('operator.profile.edit')"
 >
     <x-slot:nav>
         <x-nav-link :href="route('operator.dashboard')" :active="request()->routeIs('operator.dashboard')">داشبورد</x-nav-link>

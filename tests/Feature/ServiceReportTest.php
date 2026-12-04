@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Events\ServiceReportCreated;
+use App\Events\ServiceStatusChanged;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
 use App\Models\Device;
@@ -44,7 +45,7 @@ class ServiceReportTest extends TestCase
 
     public function test_assigned_technician_can_create_a_report_with_catalog_and_free_parts_and_images(): void
     {
-        Event::fake([ServiceReportCreated::class]);
+        Event::fake([ServiceReportCreated::class, ServiceStatusChanged::class]);
         Storage::fake('public');
 
         $user = $this->staffUser(RoleName::Technician);
@@ -60,6 +61,7 @@ class ServiceReportTest extends TestCase
         $response = $this->actingAs($user)
             ->post(route('technician.reports.store', $context['assignment']), [
                 'description' => self::VALID_DESCRIPTION,
+                'status_id' => $context['nextStatus']->id,
                 'parts' => [
                     [
                         'part_id' => $catalog->id,
@@ -119,14 +121,28 @@ class ServiceReportTest extends TestCase
         $this->assertNotNull($afterImage);
         $this->assertStringStartsWith('service-reports/after/', $afterImage->path);
 
+        $context['request']->refresh();
+        $this->assertSame($context['nextStatus']->id, $context['request']->status_id);
+        $this->assertDatabaseHas('service_status_history', [
+            'service_request_id' => $context['request']->id,
+            'service_status_id' => $context['nextStatus']->id,
+            'changed_by' => $user->id,
+        ]);
+
         Event::assertDispatched(
             ServiceReportCreated::class,
             fn (ServiceReportCreated $event): bool => $event->serviceReportId === $report->id,
+        );
+        Event::assertDispatched(
+            ServiceStatusChanged::class,
+            fn (ServiceStatusChanged $event): bool => $event->serviceRequestId === $context['request']->id,
         );
 
         $this->actingAs($user)
             ->get(route('technician.reports.show', $report))
             ->assertOk()
+            ->assertSee(self::VALID_DESCRIPTION)
+            ->assertSee('شرح گزارش')
             ->assertSee('Compressor')
             ->assertSee('Free gasket');
     }
@@ -188,11 +204,15 @@ class ServiceReportTest extends TestCase
             ->get(route('technician.reports.create', $context['assignment']))
             ->assertOk()
             ->assertSee('data-price="1500.50"', false)
-            ->assertSee('name="description"', false);
+            ->assertSee('name="description"', false)
+            ->assertSee('name="status_id"', false)
+            ->assertSee('وضعیت بعدی')
+            ->assertSee($context['nextStatus']->name);
 
         $this->actingAs($user)
             ->post(route('technician.reports.store', $context['assignment']), [
                 'description' => self::VALID_DESCRIPTION,
+                'status_id' => $context['nextStatus']->id,
                 'parts' => [
                     [
                         'part_id' => $catalog->id,
@@ -217,6 +237,7 @@ class ServiceReportTest extends TestCase
         $createUrl = route('technician.reports.create', $context['assignment']);
         $storeUrl = route('technician.reports.store', $context['assignment']);
         $parts = [
+            'status_id' => $context['nextStatus']->id,
             'parts' => [
                 [
                     'name' => 'Free gasket',
@@ -256,6 +277,7 @@ class ServiceReportTest extends TestCase
         $this->actingAs($user)
             ->post(route('technician.reports.store', $context['assignment']), [
                 'description' => $description,
+                'status_id' => $context['nextStatus']->id,
                 'parts' => [
                     [
                         'name' => 'Free gasket',
@@ -280,6 +302,7 @@ class ServiceReportTest extends TestCase
             ->from(route('technician.reports.create', $context['assignment']))
             ->post(route('technician.reports.store', $context['assignment']), [
                 'description' => self::VALID_DESCRIPTION,
+                'status_id' => $context['nextStatus']->id,
                 'parts' => [
                     [
                         'quantity' => '1',
@@ -288,6 +311,58 @@ class ServiceReportTest extends TestCase
             ])
             ->assertRedirect(route('technician.reports.create', $context['assignment']))
             ->assertSessionHasErrors(['parts.0.name', 'parts.0.unit_price']);
+    }
+
+    public function test_status_outside_service_type_mapping_is_rejected(): void
+    {
+        $user = $this->staffUser(RoleName::Technician);
+        $context = $this->assignedContext($user);
+        $unmapped = ServiceStatus::factory()->create(['name' => 'Unmapped status']);
+        $createUrl = route('technician.reports.create', $context['assignment']);
+
+        $this->actingAs($user)
+            ->from($createUrl)
+            ->post(route('technician.reports.store', $context['assignment']), [
+                'description' => self::VALID_DESCRIPTION,
+                'status_id' => $unmapped->id,
+                'parts' => [
+                    [
+                        'name' => 'Free gasket',
+                        'quantity' => '1',
+                        'unit_price' => '10.00',
+                    ],
+                ],
+            ])
+            ->assertRedirect($createUrl)
+            ->assertSessionHasErrors('status_id');
+
+        $this->assertSame(0, ServiceReport::query()->count());
+        $context['request']->refresh();
+        $this->assertSame($context['initialStatus']->id, $context['request']->status_id);
+    }
+
+    public function test_missing_status_id_is_rejected(): void
+    {
+        $user = $this->staffUser(RoleName::Technician);
+        $context = $this->assignedContext($user);
+        $createUrl = route('technician.reports.create', $context['assignment']);
+
+        $this->actingAs($user)
+            ->from($createUrl)
+            ->post(route('technician.reports.store', $context['assignment']), [
+                'description' => self::VALID_DESCRIPTION,
+                'parts' => [
+                    [
+                        'name' => 'Free gasket',
+                        'quantity' => '1',
+                        'unit_price' => '10.00',
+                    ],
+                ],
+            ])
+            ->assertRedirect($createUrl)
+            ->assertSessionHasErrors('status_id');
+
+        $this->assertSame(0, ServiceReport::query()->count());
     }
 
     public function test_reports_are_not_soft_deleted_entities(): void
@@ -302,7 +377,12 @@ class ServiceReportTest extends TestCase
     }
 
     /**
-     * @return array{assignment: ServiceAssignment, request: ServiceRequest}
+     * @return array{
+     *     assignment: ServiceAssignment,
+     *     request: ServiceRequest,
+     *     initialStatus: ServiceStatus,
+     *     nextStatus: ServiceStatus
+     * }
      */
     private function assignedContext(User $user): array
     {
@@ -311,17 +391,18 @@ class ServiceReportTest extends TestCase
         $device = Device::factory()->for($customer)->create([
             'device_type_id' => $deviceType->id,
         ]);
-        $status = ServiceStatus::factory()->create(['name' => InitialServiceStatus::NAME]);
+        $initialStatus = ServiceStatus::factory()->create(['name' => InitialServiceStatus::NAME]);
+        $nextStatus = ServiceStatus::factory()->create(['name' => 'تعمیر شد']);
         $serviceType = ServiceType::factory()->create(['name' => 'Repair']);
         $serviceType->deviceTypes()->sync([$deviceType->id]);
-        $serviceType->statuses()->sync([$status->id]);
+        $serviceType->statuses()->sync([$initialStatus->id, $nextStatus->id]);
         $address = CustomerAddress::factory()->for($customer)->create();
         $request = ServiceRequest::factory()->create([
             'customer_id' => $customer->id,
             'device_id' => $device->id,
             'service_type_id' => $serviceType->id,
             'address_id' => $address->id,
-            'status_id' => $status->id,
+            'status_id' => $initialStatus->id,
         ]);
         $technician = Technician::factory()->create(['user_id' => $user->id]);
         $assignment = ServiceAssignment::factory()->create([
@@ -332,6 +413,8 @@ class ServiceReportTest extends TestCase
         return [
             'assignment' => $assignment,
             'request' => $request,
+            'initialStatus' => $initialStatus,
+            'nextStatus' => $nextStatus,
         ];
     }
 

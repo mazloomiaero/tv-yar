@@ -7,6 +7,7 @@ namespace App\Policies;
 use App\Models\Customer;
 use App\Models\User;
 use App\Support\PermissionName;
+use App\Support\RoleName;
 
 final class CustomerPolicy
 {
@@ -32,6 +33,7 @@ final class CustomerPolicy
 
     public function delete(User $user, Customer $customer): bool
     {
-        return $user->hasPermission(PermissionName::CustomersDelete->value);
+        return $user->hasRole(RoleName::CompanyAdmin)
+            && $user->hasPermission(PermissionName::CustomersDelete->value);
     }
 }

@@ -42,7 +42,11 @@ final class SendStaffOtp
         }
 
         try {
-            $this->sms->sendPatternOtp($mobile, $plain);
+            $this->sms->sendPatternOtp($mobile, $plain, [
+                'audience' => 'staff_otp',
+                'related_type' => 'user',
+                'related_id' => $userId,
+            ]);
         } catch (Throwable) {
             Log::warning('Staff portal OTP SMS send failed.', [
                 'user_id' => $userId,

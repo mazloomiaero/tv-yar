@@ -15,4 +15,18 @@
             </x-slot:actions>
         </x-form-shell>
     </form>
+
+    @can('delete', $device)
+        <form method="POST" action="{{ \App\Support\OpsRoute::to('customers.devices.destroy', [$customer, $device]) }}" class="ui-card mt-6" onsubmit="return confirm('این دستگاه حذف شود؟ سوابق حفظ می‌شود.')">
+            @csrf
+            @method('DELETE')
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <p class="text-sm font-semibold text-slate-900">حذف دستگاه</p>
+                    <p class="mt-1 text-sm text-slate-500">حذف نرم است؛ سوابق درخواست‌ها حفظ می‌شود.</p>
+                </div>
+                <x-button variant="danger">حذف دستگاه</x-button>
+            </div>
+        </form>
+    @endcan
 @endsection

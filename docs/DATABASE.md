@@ -1,6 +1,6 @@
 # DATABASE
 
-Source of truth: architecture document (`index.html`). **41 tables.** Columns below are copied from that document. Tables without a field list in the source are named only — **do not invent columns**.
+Source of truth: architecture document (`index.html`). **41 tables** from the architecture, plus **one owner-approved operational table** (`sms_messages`) for SMS delivery audit. Columns below are copied from that document unless marked as operational additions. Tables without a field list in the source are named only — **do not invent columns**.
 
 ## Standards
 
@@ -17,7 +17,7 @@ Source of truth: architecture document (`index.html`). **41 tables.** Columns be
 
 Numbering: `document_sequences` with `lockForUpdate` on `document_type` + year. Unique `(document_type, year)`. Prefixes: REQUEST `SR`, INVOICE `INV`, RECEPTION `REC` (example year 1405 in the source).
 
-## Table catalog (41)
+## Table catalog (41 + 1 operational)
 
 | # | Table | Purpose |
 |---|---|---|
@@ -62,6 +62,7 @@ Numbering: `document_sequences` with `lockForUpdate` on `document_type` + year. 
 | 39 | `document_sequences` | Document numbering |
 | 40 | `branches` | Company branches |
 | 41 | `parts` | Parts catalog and base price |
+| 42 | `sms_messages` | **Operational** SMS send audit (OTP + request-created); owner-approved |
 
 ## Columns specified in the source
 
@@ -400,6 +401,23 @@ Migration: `2026_09_11_264000_add_customers_mobile_active_unique_index.php`.
 | `notifications` | `name` VARCHAR(150) | Identifier for the named notification class (`ServiceRequestCreatedNotification`, …). |
 
 Migration: `2026_09_11_240000_add_feedback_score_comment_and_notification_name.php`.
+
+### `sms_messages` (operational; not in original architecture 41)
+
+Owner-requested admin history of SMS attempts. Not a substitute for the `notifications` name-only table.
+
+| Column | Type | Why |
+|---|---|---|
+| `recipient` | VARCHAR(30) | Destination mobile (may be empty for skipped global reasons) |
+| `purpose` | VARCHAR(50) | `otp`, `service_request_created`, … |
+| `audience` | VARCHAR(30) nullable | `customer`, `manager`, `staff_otp`, `customer_otp` |
+| `pattern_code` | VARCHAR(100) nullable | Faraz pattern code |
+| `status` | VARCHAR(30) | `sent`, `failed`, `skipped` |
+| `error_message` | TEXT nullable | Failure/skip reason |
+| `related_type` / `related_id` | VARCHAR(50) / BIGINT UNSIGNED nullable | e.g. `service_request` + id |
+| `meta` | JSON nullable | Non-secret context (OTP values are not stored) |
+
+Migration: `2026_11_25_103525_create_sms_messages_table.php`.
 
 ### Gaps (named in source, types missing — not migrated as business columns)
 
