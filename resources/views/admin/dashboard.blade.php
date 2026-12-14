@@ -127,6 +127,16 @@
             <x-slot:hint>{{ $feedbackCount }} بازخورد ثبت‌شده · مشاهده همه</x-slot:hint>
         </x-dashboard.metric>
         <x-dashboard.metric
+            label="گزارش‌های خدمت"
+            :value="(int) ($entityCounts['service_reports'] ?? 0)"
+            icon="blue"
+            :progress="(int) ($entityCounts['service_reports'] ?? 0) > 0 ? min(100, 25 + (int) ($entityCounts['service_reports'] ?? 0) * 8) : 12"
+            tone="brand"
+            :href="route('admin.service-reports.index')"
+        >
+            <x-slot:hint>مشاهده فهرست گزارش‌ها بر اساس سفارش</x-slot:hint>
+        </x-dashboard.metric>
+        <x-dashboard.metric
             label="اعتبار پیامک"
             :value="$smsCredit !== null ? number_format($smsCredit) : '—'"
             icon="blue"
@@ -295,7 +305,11 @@
                     <li>
                         <time>{{ $event['time'] }}</time>
                         <div>
-                            <p>{{ $event['title'] }}</p>
+                            @if (! empty($event['href']))
+                                <p><a class="ui-link" href="{{ $event['href'] }}">{{ $event['title'] }}</a></p>
+                            @else
+                                <p>{{ $event['title'] }}</p>
+                            @endif
                             <span>{{ $event['detail'] }}</span>
                         </div>
                     </li>
@@ -359,6 +373,7 @@
                     :label="$entityLabels[$entity] ?? $entity"
                     :value="$count"
                     tone="brand"
+                    :href="$entity === 'service_reports' ? route('admin.service-reports.index') : ($entity === 'service_requests' ? route('admin.service-requests.index') : ($entity === 'feedbacks' ? route('admin.feedback.index') : null))"
                 />
             @endforeach
         </div>

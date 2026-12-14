@@ -38,6 +38,7 @@ final class AdminMenuCatalog
             ['key' => 'service_requests', 'label' => 'همه درخواست‌ها', 'route' => 'admin.service-requests.index', 'active' => 'admin.service-requests.*'],
             ['key' => 'calendar', 'label' => 'ارجاع تکنسین', 'route' => 'admin.calendar', 'active' => 'admin.calendar'],
             ['key' => 'feedback', 'label' => 'بازخوردها', 'route' => 'admin.feedback.index', 'active' => 'admin.feedback.*'],
+            ['key' => 'service_reports', 'label' => 'گزارش‌های خدمت', 'route' => 'admin.service-reports.index', 'active' => 'admin.service-reports.*'],
             ['key' => 'device_types', 'label' => 'انواع دستگاه', 'route' => 'admin.device-types.index', 'active' => 'admin.device-types.*'],
             ['key' => 'brands', 'label' => 'برندها', 'route' => 'admin.brands.index', 'active' => 'admin.brands.*'],
             ['key' => 'service_types', 'label' => 'انواع خدمات', 'route' => 'admin.service-types.index', 'active' => 'admin.service-types.*'],

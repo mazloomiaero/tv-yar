@@ -41,9 +41,14 @@ class ServiceRequestController extends Controller
 
         $createdFilter = (string) $request->query('created', '');
         $statusFilter = (string) $request->query('status', 'open');
+        $statusId = (int) $request->query('status_id', 0);
 
         if (! in_array($statusFilter, ['open', 'cancelled'], true)) {
             $statusFilter = 'open';
+        }
+
+        if ($statusId > 0 && ! ServiceStatus::query()->whereKey($statusId)->exists()) {
+            $statusId = 0;
         }
 
         $serviceRequests = ServiceRequest::query()
@@ -63,6 +68,10 @@ class ServiceRequestController extends Controller
                     fn ($statusQuery) => $statusQuery->where('code', CancelledServiceStatus::CODE),
                 ),
             )
+            ->when(
+                $statusId > 0,
+                fn ($query) => $query->where('status_id', $statusId),
+            )
             ->orderByDesc('id')
             ->get();
 
@@ -71,6 +80,8 @@ class ServiceRequestController extends Controller
             'serviceRequests' => $serviceRequests,
             'createdFilter' => $createdFilter,
             'statusFilter' => $statusFilter,
+            'statusId' => $statusId > 0 ? $statusId : null,
+            'statuses' => ServiceStatus::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -144,6 +155,7 @@ class ServiceRequestController extends Controller
             'statusHistory.changedBy',
             'assignments.technician',
             'assignments.branch',
+            'reports',
         ]);
 
         $allowedStatuses = $serviceRequest->serviceType

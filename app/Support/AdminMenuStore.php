@@ -50,6 +50,25 @@ final class AdminMenuStore
             static fn (?array $node): bool => $node !== null && $node['key'] !== AdminMenuCatalog::CUSTOMIZE_KEY,
         ));
 
+        // New catalog destinations (e.g. service reports) appear even if a saved custom menu predates them.
+        $present = [];
+        foreach ($nodes as $node) {
+            $present[$node['key']] = true;
+            foreach ($node['children'] as $child) {
+                $present[$child['key']] = true;
+            }
+        }
+
+        foreach (AdminMenuCatalog::items() as $item) {
+            if ($item['key'] === AdminMenuCatalog::CUSTOMIZE_KEY || isset($present[$item['key']])) {
+                continue;
+            }
+            $extra = $this->resolveCatalogNode($item['key'], null, [], $catalog);
+            if ($extra !== null) {
+                $nodes[] = $extra;
+            }
+        }
+
         $customize = $this->resolveCatalogNode(AdminMenuCatalog::CUSTOMIZE_KEY, null, [], $catalog);
         if ($customize !== null) {
             $nodes[] = $customize;

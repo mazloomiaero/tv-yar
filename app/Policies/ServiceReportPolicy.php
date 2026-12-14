@@ -8,13 +8,24 @@ use App\Models\ServiceReport;
 use App\Models\ServiceRequest;
 use App\Models\User;
 use App\Support\PermissionName;
+use App\Support\RoleName;
 
 final class ServiceReportPolicy
 {
-    public function view(User $user, ServiceReport $serviceReport): bool
+    public function viewAny(User $user): bool
     {
         return $user->hasPermission(PermissionName::ReportsView->value)
-            && $this->isAssignedTechnician($user, $serviceReport->serviceRequest);
+            && $user->hasRole(RoleName::CompanyAdmin);
+    }
+
+    public function view(User $user, ServiceReport $serviceReport): bool
+    {
+        if (! $user->hasPermission(PermissionName::ReportsView->value)) {
+            return false;
+        }
+
+        return $user->hasRole(RoleName::CompanyAdmin)
+            || $this->isAssignedTechnician($user, $serviceReport->serviceRequest);
     }
 
     public function create(User $user, ServiceRequest $serviceRequest): bool

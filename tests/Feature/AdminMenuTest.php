@@ -62,11 +62,31 @@ class AdminMenuTest extends TestCase
         $last = $nav[array_key_last($nav)];
 
         $this->assertSame(AdminMenuCatalog::CUSTOMIZE_KEY, $last['key']);
+        $this->assertTrue(collect($nav)->contains(fn (array $item): bool => $item['key'] === 'service_reports'));
 
         $this->actingAs($admin)
             ->get(route('admin.menu.edit'))
             ->assertOk()
             ->assertSee('سفارشی‌سازی منو');
+    }
+
+    public function test_saved_menu_without_service_reports_still_shows_it_in_navigation(): void
+    {
+        app(AdminMenuStore::class)->save([
+            [
+                'key' => 'dashboard',
+                'label' => null,
+                'url' => null,
+                'children' => [],
+            ],
+        ]);
+
+        $nav = app(AdminMenuStore::class)->navigation();
+        $keys = collect($nav)->pluck('key')->all();
+
+        $this->assertContains('dashboard', $keys);
+        $this->assertContains('service_reports', $keys);
+        $this->assertSame(AdminMenuCatalog::CUSTOMIZE_KEY, $keys[array_key_last($keys)]);
     }
 
     public function test_admin_can_add_custom_menu_link(): void

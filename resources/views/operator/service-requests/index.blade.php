@@ -3,6 +3,7 @@
 @php
     $indexQuery = array_filter([
         'created' => $createdFilter !== '' ? $createdFilter : null,
+        'status_id' => $statusId ?: null,
     ]);
     $openUrl = \App\Support\OpsRoute::to('service-requests.index', array_merge($indexQuery, ['status' => 'open']));
     $cancelledUrl = \App\Support\OpsRoute::to('service-requests.index', array_merge($indexQuery, ['status' => 'cancelled']));
@@ -15,7 +16,7 @@
     >
         <x-slot:actions>
             @if ($createdFilter === 'today')
-                <x-button variant="secondary" href="{{ \App\Support\OpsRoute::to('service-requests.index', ['status' => $statusFilter]) }}">همه تاریخ‌ها</x-button>
+                <x-button variant="secondary" href="{{ \App\Support\OpsRoute::to('service-requests.index', array_filter(['status' => $statusFilter, 'status_id' => $statusId ?: null])) }}">همه تاریخ‌ها</x-button>
             @endif
             <x-button href="{{ \App\Support\OpsRoute::to('customers.search') }}">ثبت درخواست جدید</x-button>
         </x-slot:actions>
@@ -35,6 +36,27 @@
             فقط لغوشده
         </a>
     </div>
+
+    <form method="GET" action="{{ \App\Support\OpsRoute::to('service-requests.index') }}" class="mb-4">
+        @if ($createdFilter !== '')
+            <input type="hidden" name="created" value="{{ $createdFilter }}">
+        @endif
+        <input type="hidden" name="status" value="{{ $statusFilter }}">
+        <div class="flex flex-wrap items-end gap-3">
+            <div class="min-w-[12rem]">
+                <label for="status_id" class="ui-label">وضعیت کاتالوگ</label>
+                <select id="status_id" name="status_id" class="ui-select">
+                    <option value="">همه وضعیت‌های کاتالوگ</option>
+                    @foreach ($statuses as $status)
+                        <option value="{{ $status->id }}" @selected((string) $statusId === (string) $status->id)>
+                            {{ $status->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <x-button type="submit">اعمال وضعیت</x-button>
+        </div>
+    </form>
 
     @if ($serviceRequests->isEmpty())
         <x-empty-state>

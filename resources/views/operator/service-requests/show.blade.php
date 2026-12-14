@@ -86,6 +86,33 @@
         </ul>
     </x-card>
 
+    @if ($serviceRequest->reports->isNotEmpty())
+        <x-card title="گزارش‌های خدمت" class="mb-6">
+            <ul class="space-y-2 text-sm">
+                @foreach ($serviceRequest->reports as $report)
+                    <li class="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                            گزارش #{{ $report->id }}
+                            · <x-jalali :value="$report->created_at" with-time />
+                        </span>
+                        @can('view', $report)
+                            @if (request()->routeIs('admin.*'))
+                                <a class="ui-link" href="{{ route('admin.service-reports.show', $report) }}">مشاهده</a>
+                            @endif
+                        @endcan
+                    </li>
+                @endforeach
+            </ul>
+            @can('viewAny', \App\Models\ServiceReport::class)
+                @if (request()->routeIs('admin.*'))
+                    <div class="mt-3">
+                        <a class="ui-link" href="{{ route('admin.service-reports.by-request', $serviceRequest) }}">همه گزارش‌های این سفارش</a>
+                    </div>
+                @endif
+            @endcan
+        </x-card>
+    @endif
+
     @include('service-requests._assign')
 
     <div class="mt-4 space-y-4">

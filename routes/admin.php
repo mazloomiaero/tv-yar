@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PartController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SecurityController;
+use App\Http\Controllers\Admin\ServiceReportController;
 use App\Http\Controllers\Admin\ServiceStatusController;
 use App\Http\Controllers\Admin\ServiceTypeController;
 use App\Http\Controllers\Admin\SkillController;
@@ -54,6 +55,10 @@ Route::delete('/security/ips', [SecurityController::class, 'destroyIp'])->name('
 Route::get('/menu', [MenuController::class, 'edit'])->name('menu.edit');
 Route::put('/menu', [MenuController::class, 'update'])->name('menu.update');
 Route::post('/menu/reset', [MenuController::class, 'reset'])->name('menu.reset');
+
+Route::get('/service-reports', [ServiceReportController::class, 'index'])->name('service-reports.index');
+Route::get('/service-reports/requests/{serviceRequest}', [ServiceReportController::class, 'byRequest'])->name('service-reports.by-request');
+Route::get('/service-reports/{report}', [ServiceReportController::class, 'show'])->name('service-reports.show');
 
 Route::middleware('throttle:admin-catalog')->group(function (): void {
     Route::get('/staff', [StaffUserController::class, 'index'])->name('staff.index');

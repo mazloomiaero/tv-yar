@@ -190,7 +190,7 @@ class ReportService
     /**
      * Lightweight recent operational events for the admin dashboard feed.
      *
-     * @return list<array{time: string, title: string, detail: string}>
+     * @return list<array{time: string, title: string, detail: string, href: string|null}>
      */
     public function recentDashboardEvents(int $limit = 6): array
     {
@@ -203,6 +203,7 @@ class ReportService
                 'time' => JalaliDate::datetime($payment->created_at),
                 'title' => 'پرداخت '.$payment->reference_number,
                 'detail' => $payment->method.' · '.$payment->status,
+                'href' => null,
             ];
         }
 
@@ -212,6 +213,9 @@ class ReportService
                 'time' => JalaliDate::datetime($assignment->created_at),
                 'title' => 'ارجاع تکنسین '.($assignment->serviceRequest?->request_number ?? ''),
                 'detail' => $assignment->is_suggested ? 'از لیست پیشنهاد' : 'انتخاب دستی',
+                'href' => $assignment->serviceRequest
+                    ? route('admin.service-requests.show', $assignment->serviceRequest)
+                    : null,
             ];
         }
 
@@ -221,6 +225,7 @@ class ReportService
                 'time' => JalaliDate::datetime($report->created_at),
                 'title' => 'گزارش خدمت '.($report->serviceRequest?->request_number ?? ''),
                 'detail' => 'ثبت گزارش فنی',
+                'href' => route('admin.service-reports.show', $report),
             ];
         }
 
@@ -230,6 +235,7 @@ class ReportService
                 'time' => JalaliDate::datetime($reception->created_at),
                 'title' => 'پذیرش کارگاهی '.$reception->receipt_number,
                 'detail' => 'رسید پذیرش ثبت شد',
+                'href' => null,
             ];
         }
 
@@ -240,6 +246,7 @@ class ReportService
                 'time' => $event['time'],
                 'title' => trim($event['title']),
                 'detail' => $event['detail'],
+                'href' => $event['href'],
             ],
             array_slice($events, 0, $limit),
         );
